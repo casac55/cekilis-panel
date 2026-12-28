@@ -2,271 +2,927 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cihan Çekiliş, Ücretsiz Uygulama & Fiyat Takip Paneli</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Cihan SuperApp — Fiyat Takip, Çekiliş & Ücretsiz Uygulamalar</title>
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#0b1120" />
+  <meta name="theme-color" content="#09090B" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0b1120;
-      --card: #131c31;
-      --card-hover: #18233d;
-      --border: #243252;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --primary: #3b82f6;
-      --primary-hover: #2563eb;
-      --green: #10b981;
-      --amber: #f59e0b;
-      --red: #ef4444;
-      --purple: #8b5cf6;
+      --bg: #09090B;
+      --surface-1: #111115;
+      --surface-2: #18181E;
+      --surface-3: #22222A;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --mint: #10B981;
+      --mint-bright: #34D399;
+      --mint-dim: rgba(16, 185, 129, 0.14);
+      --mint-border: rgba(16, 185, 129, 0.35);
+      --text: #FAFAFA;
+      --text-sec: #A1A1AA;
+      --text-muted: #71717A;
+      --amber: #F59E0B;
+      --amber-dim: rgba(245, 158, 11, 0.13);
+      --danger: #F43F5E;
+      --danger-dim: rgba(244, 63, 94, 0.13);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(ellipse 80% 260px at 50% -80px, rgba(16, 185, 129, 0.14), transparent);
+      background-repeat: no-repeat;
       color: var(--text);
       line-height: 1.5;
       min-height: 100vh;
-      padding-bottom: 48px;
+      padding-bottom: 108px;
+      overflow-x: hidden;
     }
-    .container { max-width: 1120px; margin: 0 auto; padding: 16px; }
-    header {
-      background: linear-gradient(135deg, #131c31 0%, #1e1b4b 100%);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px 20px;
-      margin-bottom: 16px;
+
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      letter-spacing: -0.02em;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .app-shell {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* ÜST CAM BAR */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      background: rgba(9, 9, 11, 0.78);
+      border-bottom: 1px solid var(--border);
+      margin: 0 -16px 18px -16px;
+      padding: 14px 18px;
       display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      justify-content: space-between;
       align-items: center;
-    }
-    .brand h1 { font-size: 1.25rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-    .brand p { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
-    .quick-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-    button, .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      border: 1px solid var(--border); background: var(--card); color: var(--text);
-      padding: 9px 14px; border-radius: 10px; font-size: 0.85rem; font-weight: 600;
-      cursor: pointer; text-decoration: none; transition: all 0.15s ease;
-    }
-    button:hover, .btn:hover { background: var(--card-hover); border-color: #3b4f7c; }
-    button:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-green { background: rgba(16,185,129,0.16); border-color: rgba(16,185,129,0.4); color: #34d399; }
-    .btn-amber { background: rgba(245,158,11,0.16); border-color: rgba(245,158,11,0.4); color: #fbbf24; }
-    .btn-red { background: rgba(239,68,68,0.14); border-color: rgba(239,68,68,0.35); color: #f87171; }
-    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
-
-    #liveBanner {
-      display: none;
-      background: rgba(59,130,246,0.15);
-      border: 1px solid rgba(59,130,246,0.5);
-      color: #93c5fd;
-      padding: 12px 16px;
-      border-radius: 12px;
-      margin-bottom: 16px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .spinner {
-      width: 16px; height: 16px;
-      border: 2px solid rgba(147,197,253,0.3);
-      border-top-color: #60a5fa;
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-      display: inline-block;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    .auth-card, .panel-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 16px;
-    }
-    .form-grid {
-      display: grid;
-      grid-template-columns: 2fr 1.2fr 0.8fr auto;
-      gap: 10px;
-      margin-top: 12px;
-    }
-    @media (max-width: 780px) {
-      .form-grid { grid-template-columns: 1fr; }
-    }
-    input {
-      width: 100%;
-      background: #090e1a;
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 0.9rem;
-    }
-    input:focus { outline: none; border-color: var(--primary); }
-
-    .tabs {
-      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 16px;
-    }
-    .tab-btn {
-      white-space: nowrap;
-      padding: 10px 16px;
-      border-radius: 12px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--muted);
-    }
-    .tab-btn.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
-    .badge {
-      display: inline-block; padding: 2px 8px; border-radius: 999px;
-      font-size: 0.74rem; font-weight: 600;
-    }
-    .badge-green { background: rgba(16,185,129,0.18); color: #34d399; }
-    .badge-blue { background: rgba(59,130,246,0.18); color: #60a5fa; }
-    .badge-amber { background: rgba(245,158,11,0.18); color: #fbbf24; }
-    .badge-purple { background: rgba(139,92,246,0.2); color: #c4b5fd; }
-
-    .cards-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
-      gap: 14px;
-    }
-    .item-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
       justify-content: space-between;
       gap: 12px;
     }
-    .item-card h3 { font-size: 1rem; line-height: 1.35; }
-    .meta-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 0.82rem; color: var(--muted); }
-    .price-box {
-      background: #090e1a;
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--mint-bright);
+      box-shadow: 0 0 12px var(--mint);
+      animation: pulse 2.2s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.88); }
+    }
+
+    .brand-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .top-icons {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: var(--surface-1);
       border: 1px solid var(--border);
+      color: var(--text-sec);
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .icon-btn.mint {
+      background: var(--mint-dim);
+      border-color: var(--mint-border);
+      color: var(--mint-bright);
+    }
+
+    /* CANLI BULUT DURUM ŞERİDİ */
+    #liveBanner {
+      display: none;
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.16), rgba(17, 17, 21, 0.95));
+      border: 1px solid var(--mint-border);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      margin-bottom: 16px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.83rem;
+      color: var(--mint-bright);
+      font-weight: 600;
+    }
+
+    .spinner {
+      width: 15px;
+      height: 15px;
+      border: 2px solid rgba(52, 211, 153, 0.25);
+      border-top-color: var(--mint-bright);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ÖNE ÇIKANLAR YATAY KARUSEL */
+    .carousel-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .spotlight-track {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding-bottom: 6px;
+      margin-bottom: 20px;
+      scrollbar-width: none;
+    }
+    .spotlight-track::-webkit-scrollbar { display: none; }
+
+    .spot-card {
+      scroll-snap-align: start;
+      min-width: 248px;
+      flex: 1;
+      background: linear-gradient(160deg, var(--surface-2) 0%, var(--surface-1) 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 15px 16px;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .spot-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--mint-border);
+    }
+    .spot-card.highlight {
+      background: linear-gradient(155deg, rgba(16, 185, 129, 0.16) 0%, var(--surface-1) 70%);
+      border-color: var(--mint-border);
+    }
+    .spot-kicker {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--mint-bright);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .spot-val {
+      font-size: 1.28rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+    .spot-desc {
+      font-size: 0.78rem;
+      color: var(--text-sec);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ARAMA & FİLTRE ÇUBUĞU */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .search-box {
+      flex: 1;
+      min-width: 190px;
+      position: relative;
+    }
+    .search-box input {
+      width: 100%;
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      color: var(--text);
+      height: 40px;
+      padding: 0 14px 0 36px;
       border-radius: 12px;
-      padding: 12px;
+      font-size: 0.86rem;
+      transition: border-color 0.15s;
+    }
+    .search-box input:focus { outline: none; border-color: var(--mint); }
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      pointer-events: none;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 12px;
+    }
+    .section-head h2 { font-size: 1.12rem; font-weight: 800; }
+    .section-head span { font-size: 0.78rem; color: var(--text-muted); }
+
+    /* KART LİSTESİ (TEK SÜTUN AKICI SUPERAPP FEED) */
+    .feed-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      transition: border-color 0.16s ease;
+    }
+    .card:hover { border-color: var(--border-strong); }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .pill-mint { background: var(--mint-dim); color: var(--mint-bright); border-color: rgba(16,185,129,0.28); }
+    .pill-zinc { background: var(--surface-2); color: var(--text-sec); border-color: var(--border); }
+    .pill-amber { background: var(--amber-dim); color: #FBBF24; border-color: rgba(245,158,11,0.25); }
+
+    .card-title {
+      font-size: 1.04rem;
+      font-weight: 700;
+      line-height: 1.38;
+      color: var(--text);
+    }
+
+    /* FİYAT KARŞILAŞTIRMA KUTUSU & GÖRSEL TASARRUF ÇUBUĞU */
+    .price-hero {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-top: 12px;
+    }
+    .price-hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .best-price-label {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+    .best-price-val {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--mint-bright);
+      line-height: 1.1;
+    }
+    .median-block { text-align: right; }
+    .median-val {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-sec);
+    }
+    .range-track {
+      height: 6px;
+      background: var(--surface-3);
+      border-radius: 999px;
+      margin-top: 12px;
+      overflow: hidden;
+      position: relative;
+    }
+    .range-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--mint), var(--mint-bright));
+      border-radius: 999px;
+    }
+
+    /* SATICI SATIRLARI */
+    .sellers-wrap {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .seller-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 11px;
+      background: var(--surface-2);
+      border: 1px solid rgba(255,255,255,0.04);
+      border-radius: 11px;
+      font-size: 0.83rem;
+    }
+    .seller-name { font-weight: 600; color: var(--text); }
+    .seller-sub { font-size: 0.74rem; color: var(--text-muted); }
+    .seller-coupon { font-size: 0.72rem; color: #FBBF24; margin-top: 2px; }
+    .strike { text-decoration: line-through; color: var(--text-muted); font-size: 0.76rem; margin-right: 6px; }
+
+    .buy-pill {
+      background: var(--mint-dim);
+      border: 1px solid var(--mint-border);
+      color: var(--mint-bright);
+      padding: 6px 11px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .buy-pill:hover { background: var(--mint); color: #052e16; }
+
+    .expand-btn {
+      width: 100%;
+      background: transparent;
+      border: 1px dashed var(--border-strong);
+      color: var(--text-sec);
+      padding: 8px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    .expand-btn:hover { color: var(--text); border-color: var(--mint-border); }
+
+    .card-actions {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
-    }
-    .price-big { font-size: 1.3rem; font-weight: 800; color: #34d399; }
-    .offers-list {
+      margin-top: 14px;
+      padding-top: 12px;
       border-top: 1px solid var(--border);
-      padding-top: 10px;
+    }
+
+    .store-shortcuts {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mini-link, .mini-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-sec);
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s;
+    }
+    .mini-link:hover, .mini-btn:hover { color: var(--text); border-color: var(--border-strong); background: var(--surface-3); }
+    .mini-btn.danger:hover { background: var(--danger-dim); color: var(--danger); border-color: rgba(244,63,94,0.35); }
+
+    .cta-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      margin-top: 12px;
+      padding: 11px 16px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all 0.15s;
+    }
+    .cta-link:hover { background: var(--mint); border-color: var(--mint); color: #042f1e; }
+
+    /* SABİT ALT SUPERAPP NAVİGASYON BARI + YÜZEN (+) FAB */
+    .bottom-dock-wrap {
+      position: fixed;
+      bottom: 14px;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      display: flex;
+      justify-content: center;
+      padding: 0 12px;
+      pointer-events: none;
+    }
+
+    .bottom-dock {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 540px;
+      background: rgba(17, 17, 21, 0.88);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+      border-radius: 24px;
+      padding: 7px 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr auto 1fr 1fr;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .nav-item {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 6px 4px;
+      border-radius: 14px;
+      cursor: pointer;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      align-items: center;
+      gap: 2px;
+      font-size: 0.69rem;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+    .nav-item .nav-ic { font-size: 1.15rem; line-height: 1.1; }
+    .nav-item.active {
+      color: var(--mint-bright);
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    .fab-add {
+      width: 52px;
+      height: 52px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--mint-bright) 0%, #059669 100%);
+      border: none;
+      color: #032215;
+      font-size: 1.6rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.42);
+      transform: translateY(-6px);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+      margin: 0 6px;
+    }
+    .fab-add:hover {
+      transform: translateY(-8px) scale(1.03);
+      box-shadow: 0 12px 28px rgba(16, 185, 129, 0.55);
+    }
+
+    /* ALT ÇEKMECE (BOTTOM SHEET MODAL) */
+    .backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px);
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .backdrop.open { display: flex; }
+
+    .sheet {
+      width: 100%;
+      max-width: 580px;
+      background: var(--surface-1);
+      border: 1px solid var(--border-strong);
+      border-bottom: none;
+      border-radius: 26px 26px 0 0;
+      padding: 18px 20px 30px 20px;
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: slideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      background: var(--surface-3);
+      border-radius: 999px;
+      margin: 0 auto 16px auto;
+    }
+
+    .sheet-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .sheet-header h3 { font-size: 1.08rem; font-weight: 800; }
+
+    .field-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-sec);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .field-input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+    .field-input:focus { outline: none; border-color: var(--mint); }
+
+    .paste-btn {
+      background: var(--mint-dim);
+      border: 1px solid var(--mint-border);
+      color: var(--mint-bright);
+      padding: 0 14px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .paste-btn:hover { background: var(--mint); color: #032215; }
+
+    /* HAZIR BEDEN / ÖLÇÜ ÇİPLERİ */
+    .chips-group-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin: 8px 0 6px 0;
+      font-weight: 600;
+    }
+    .chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .size-chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-sec);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .size-chip:hover, .size-chip.selected {
+      background: var(--mint-dim);
+      border-color: var(--mint);
+      color: var(--mint-bright);
+    }
+
+    .btn-submit-mint {
+      width: 100%;
+      background: linear-gradient(135deg, var(--mint-bright) 0%, #059669 100%);
+      border: none;
+      color: #032215;
+      padding: 14px;
+      border-radius: 14px;
+      font-size: 0.94rem;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 8px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    /* GİRİŞ EKRANI */
+    .auth-box {
+      background: var(--surface-1);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 26px 22px;
+      margin-top: 28px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 42px 20px;
+      background: var(--surface-1);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    /* TOAST BİLDİRİMİ */
+    #toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: #18181E;
+      border: 1px solid var(--mint-border);
+      color: var(--text);
+      padding: 10px 18px;
+      border-radius: 999px;
       font-size: 0.83rem;
+      font-weight: 600;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+      z-index: 120;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
     }
-    .offer-row {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      padding: 6px 8px; background: rgba(255,255,255,0.02); border-radius: 8px;
-    }
-    .strike { text-decoration: line-through; color: var(--muted); font-size: 0.78rem; margin-right: 4px; }
-    .empty-box {
-      text-align: center; padding: 36px 20px; color: var(--muted);
-      background: var(--card); border: 1px dashed var(--border); border-radius: 14px;
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="brand">
-        <h1>🎯 Çekiliş, Ücretsiz Uygulama &amp; Fiyat Takip Paneli</h1>
-        <p id="lastUpdatedTxt">Özel GitHub Bulut Bağlantısı (casac55/turkiye-cekilis-bot)</p>
+  <div id="toast"></div>
+
+  <div class="app-shell">
+    <!-- ÜST CAM BAR -->
+    <header class="topbar">
+      <div class="brand-row">
+        <span class="live-dot"></span>
+        <div>
+          <div class="brand-title font-display">Cihan Fırsat &amp; Fiyat</div>
+          <div class="brand-sub" id="lastUpdatedTxt">Obsidian Bulut • Samsun &amp; TR Geneli</div>
+        </div>
       </div>
-      <div class="quick-actions" id="topActions" style="display:none;">
-        <button class="btn- sm" style="background:rgba(139,92,246,0.2);border-color:rgba(139,92,246,0.5);color:#ddd6fe;" onclick="openShareModal()">📲 Chrome / Telefona Aktar</button>
-        <button class="btn-amber" onclick="triggerInstant('telegram_dinle.yml', {action:'poll'}, 'Telegram kuyruğu işleniyor...')">⚡ Telegram Kuyruğu İşle</button>
-        <button class="btn-green" onclick="triggerInstant('telegram_dinle.yml', {action:'price_check_all'}, 'Tüm ürün fiyatları 13 kaynaktan yenileniyor...')">🔄 Fiyatları Şimdi Tara</button>
-        <button class="btn-primary" onclick="triggerInstant('cekilis_bot.yml', {cadence:'daily', demo:'false'}, 'Tüm çekilişler ve ücretsiz uygulamalar taranıyor...')">🚀 Tümünü Şimdi Tara</button>
-        <button class="btn-sm" onclick="logoutToken()" title="Anahtarı tarayıcıdan sil">🔒 Çıkış</button>
+      <div class="top-icons" id="topActions" style="display:none;">
+        <button class="icon-btn mint" onclick="openActionsSheet()">⚡ Anlık Tetikle</button>
+        <button class="icon-btn" onclick="openShareSheet()" title="Başka tarayıcıya veya telefona aktar">📲 Cihaz Bağla</button>
       </div>
     </header>
 
-    <!-- CHROME / TELEFON EŞLEŞTİRME MODALI -->
-    <div id="shareModal" class="panel-card" style="display:none;border-color:#8b5cf6;background:linear-gradient(135deg,#131c31,#1e1b4b);">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <h2 style="font-size:1.05rem;">📲 Chrome veya Telefon Tarayıcısına Tek Tıkla Bağla</h2>
-        <button class="btn-sm" onclick="document.getElementById('shareModal').style.display='none'">✖ Kapat</button>
-      </div>
-      <p style="font-size:0.86rem;color:#cbd5e1;margin-bottom:10px;">
-        Aşağıdaki tek tık giriş linkini kopyalayıp <b>Google Chrome adres çubuğuna yapıştırıp Enter'a basın</b> (veya telefonunuzda açmak için kendinize gönderip tıklayın). Açıldığı anda anahtar otomatik kaydedilir ve adres çubuğundan temizlenir:
-      </p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <input type="text" id="magicLinkInput" readonly onclick="this.select()" style="flex:1;min-width:240px;font-family:monospace;font-size:0.82rem;" />
-        <button class="btn-primary" id="copyMagicBtn" onclick="copyMagicLink()">📋 Linki Kopyala</button>
-      </div>
-    </div>
-
+    <!-- CANLI BULUT İŞLEM ŞERİDİ -->
     <div id="liveBanner">
       <div style="display:flex;align-items:center;gap:10px;">
         <span class="spinner"></span>
-        <span id="liveBannerText">Bulut işlemi çalışıyor...</span>
+        <span id="liveBannerText">Bulut taraması çalışıyor...</span>
       </div>
-      <button class="btn-sm" onclick="loadDashboardData()">Yenile</button>
+      <button class="mini-btn" onclick="loadDashboardData()">Yenile</button>
     </div>
 
-    <!-- GİRİŞ KARTI (Sadece ilk açılışta görünür; anahtar yalnızca tarayıcınızda saklanır) -->
-    <div id="authCard" class="auth-card" style="display:none;">
-      <h2 style="font-size:1.1rem;margin-bottom:8px;">🔐 Özel Bulut Paneline Bağlan</h2>
-      <p style="font-size:0.88rem;color:var(--muted);margin-bottom:14px;">
-        Verileriniz <b>casac55/turkiye-cekilis-bot</b> özel deponuzda şifreli/gizli tutulur. Her yerden görüntülemek ve
-        <b>1 saniyede anlık tetikleme</b> yapabilmek için GitHub Erişim Anahtarınızı (Personal Access Token) bir kez girin.
-        <i>(Yalnızca bu cihazın tarayıcısında saklanır, hiçbir sunucuya gönderilmez.)</i>
+    <!-- GİRİŞ KARTI -->
+    <div id="authCard" class="auth-box" style="display:none;">
+      <div class="pill pill-mint" style="margin-bottom:10px;">🔐 Özel Depo Koruması</div>
+      <h2 style="font-size:1.2rem;margin-bottom:8px;">Bulut Paneline Bağlan</h2>
+      <p style="font-size:0.86rem;color:var(--text-sec);margin-bottom:18px;">
+        Verileriniz <b>casac55/turkiye-cekilis-bot</b> özel deponuzda saklanır. Görüntülemek ve 1 saniyede anlık tarama başlatmak için erişim anahtarınızı bir kez girin.
       </p>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <input type="password" id="ghTokenInput" placeholder="ghp_... veya github_pat_..." style="flex:1;min-width:240px;" />
-        <button class="btn-primary" onclick="saveTokenAndConnect()">Bağlan &amp; Paneli Aç</button>
+      <div class="input-group">
+        <input type="password" id="ghTokenInput" class="field-input mono" placeholder="github_pat_... veya ghp_..." />
+        <button class="paste-btn" onclick="pasteInto('ghTokenInput')">📋 Yapıştır</button>
       </div>
-      <p id="authErr" style="color:#f87171;font-size:0.84rem;margin-top:10px;display:none;"></p>
+      <button class="btn-submit-mint" onclick="saveTokenAndConnect()">Bağlan &amp; SuperApp'i Aç</button>
+      <p id="authErr" style="color:var(--danger);font-size:0.82rem;margin-top:10px;display:none;"></p>
     </div>
 
-    <!-- ANA PANEL -->
-    <div id="mainApp" style="display:none;">
-      <!-- ANLIK ÜRÜN + BEDEN/ÖLÇÜ EKLEME KARTI -->
-      <div class="panel-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-          <h2 style="font-size:1rem;">⚡ Anlık Ürün Fiyat Takibi Ekle (6 Katman • 13 Kaynak)</h2>
-          <span class="badge badge-blue">Trendyol ty.gl kısa link, Hepsiburada, Amazon, N11 veya ürün adı</span>
+    <!-- ANA SUPERAPP İÇERİĞİ -->
+    <main id="mainApp" style="display:none;">
+      <!-- ÖNE ÇIKANLAR YATAY KARUSEL -->
+      <div class="carousel-label">
+        <span>✨ Öne Çıkan Özet</span>
+        <span id="syncBadge" class="mono" style="text-transform:none;font-weight:500;">Canlı</span>
+      </div>
+      <div class="spotlight-track" id="spotlightTrack"></div>
+
+      <!-- ANLIK ARAMA ÇUBUĞU -->
+      <div class="filter-bar">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" placeholder="Bu sekmede ara (marka, ürün, uygulama...)" oninput="renderActiveView()" />
         </div>
-        <div class="form-grid">
-          <input type="text" id="inpProduct" placeholder="Ürün linki (https://ty.gl/...) veya ürün adı..." />
-          <input type="text" id="inpVariant" placeholder="📏 Beden / Ölçü / Ek Talep (Örn: 39 numara, Siyah)" />
-          <input type="number" id="inpTarget" placeholder="🎯 Hedef ₺ (Opsiyonel)" />
-          <button class="btn-primary" onclick="submitInstantTrack()">⚡ Hemen Takibe Al</button>
+        <button class="icon-btn" id="watchFilterBtn" style="display:none;" onclick="toggleHideWatches()">⌚ Saat Kadranlarını Gizle</button>
+      </div>
+
+      <!-- SEKME GÖRÜNÜMLERİ -->
+      <section id="view-products"></section>
+      <section id="view-sweepstakes" style="display:none;"></section>
+      <section id="view-gplay" style="display:none;"></section>
+      <section id="view-appstore" style="display:none;"></section>
+    </main>
+  </div>
+
+  <!-- ALT SABİT SUPERAPP NAVİGASYON BARI + (+) FAB -->
+  <div class="bottom-dock-wrap" id="bottomDock" style="display:none;">
+    <nav class="bottom-dock">
+      <button class="nav-item active" id="nav-products" onclick="switchTab('products')">
+        <span class="nav-ic">💰</span>
+        <span>Fiyatlar (<span id="cntProducts" class="mono">0</span>)</span>
+      </button>
+      <button class="nav-item" id="nav-sweepstakes" onclick="switchTab('sweepstakes')">
+        <span class="nav-ic">🎯</span>
+        <span>Çekiliş (<span id="cntSweeps" class="mono">0</span>)</span>
+      </button>
+      <button class="fab-add" onclick="openTrackSheet()" title="Yeni Ürün Fiyat Takibi Ekle">+</button>
+      <button class="nav-item" id="nav-gplay" onclick="switchTab('gplay')">
+        <span class="nav-ic">🤖</span>
+        <span>Play (<span id="cntGplay" class="mono">0</span>)</span>
+      </button>
+      <button class="nav-item" id="nav-appstore" onclick="switchTab('appstore')">
+        <span class="nav-ic">🍎</span>
+        <span>App/Oyun (<span id="cntAppstore" class="mono">0</span>)</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 1) HIZLI ÜRÜN EKLEME / BEDEN GÜNCELLEME BOTTOM SHEET -->
+  <div class="backdrop" id="trackBackdrop" onclick="if(event.target===this)closeSheets()">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h3 id="trackSheetTitle">⚡ Yeni Ürün Fiyat Takibi (13 Kaynak)</h3>
+        <button class="mini-btn" onclick="closeSheets()">✖ Kapat</button>
+      </div>
+
+      <div id="productUrlFieldWrap">
+        <div class="field-label">
+          <span>Ürün Linki veya Ürün Adı</span>
+          <span style="color:var(--mint-bright);font-size:0.72rem;">ty.gl, Trendyol, HB, Amazon, N11...</span>
+        </div>
+        <div class="input-group">
+          <input type="text" id="inpProduct" class="field-input" placeholder="Link yapıştırın veya ürün adını yazın..." />
+          <button class="paste-btn" onclick="pasteInto('inpProduct')">📋 Panodan Yapıştır</button>
         </div>
       </div>
 
-      <!-- SEKMELER -->
-      <div class="tabs">
-        <button class="tab-btn active" id="tab-products" onclick="switchTab('products')">💰 Fiyat Takibim (<span id="cntProducts">0</span>)</button>
-        <button class="tab-btn" id="tab-sweepstakes" onclick="switchTab('sweepstakes')">🎯 Güncel Çekilişler (<span id="cntSweeps">0</span>)</button>
-        <button class="tab-btn" id="tab-gplay" onclick="switchTab('gplay')">🤖 Google Play Ücretsiz (<span id="cntGplay">0</span>)</button>
-        <button class="tab-btn" id="tab-appstore" onclick="switchTab('appstore')">🍎 App Store &amp; 🎁 Oyunlar (<span id="cntAppstore">0</span>)</button>
+      <div class="field-label">
+        <span>📏 Beden / Ölçü / Kapasite / Ek Talep</span>
+        <button class="mini-btn" style="padding:2px 8px;font-size:0.7rem;" onclick="setVariantVal('')">Temizle</button>
+      </div>
+      <input type="text" id="inpVariant" class="field-input" placeholder="Aşağıdan seçin veya yazın (Örn: 39 numara, Siyah)" style="margin-bottom:6px;" />
+
+      <div class="chips-group-label">Ayakkabı Numarası (Tek Dokunuş)</div>
+      <div class="chips-wrap" id="shoeChips">
+        <button type="button" class="size-chip" onclick="toggleChip('36 numara')">36</button>
+        <button type="button" class="size-chip" onclick="toggleChip('37 numara')">37</button>
+        <button type="button" class="size-chip" onclick="toggleChip('38 numara')">38</button>
+        <button type="button" class="size-chip" onclick="toggleChip('39 numara')">39</button>
+        <button type="button" class="size-chip" onclick="toggleChip('40 numara')">40</button>
+        <button type="button" class="size-chip" onclick="toggleChip('41 numara')">41</button>
+        <button type="button" class="size-chip" onclick="toggleChip('42 numara')">42</button>
+        <button type="button" class="size-chip" onclick="toggleChip('43 numara')">43</button>
       </div>
 
-      <div id="view-products"></div>
-      <div id="view-sweepstakes" style="display:none;"></div>
-      <div id="view-gplay" style="display:none;"></div>
-      <div id="view-appstore" style="display:none;"></div>
+      <div class="chips-group-label">Giyim Bedeni &amp; Depolama / Renk</div>
+      <div class="chips-wrap">
+        <button type="button" class="size-chip" onclick="toggleChip('S beden')">S</button>
+        <button type="button" class="size-chip" onclick="toggleChip('M beden')">M</button>
+        <button type="button" class="size-chip" onclick="toggleChip('L beden')">L</button>
+        <button type="button" class="size-chip" onclick="toggleChip('XL beden')">XL</button>
+        <button type="button" class="size-chip" onclick="toggleChip('128 GB')">128 GB</button>
+        <button type="button" class="size-chip" onclick="toggleChip('256 GB')">256 GB</button>
+        <button type="button" class="size-chip" onclick="toggleChip('512 GB')">512 GB</button>
+        <button type="button" class="size-chip" onclick="toggleChip('Siyah')">Siyah</button>
+        <button type="button" class="size-chip" onclick="toggleChip('Beyaz')">Beyaz</button>
+      </div>
+
+      <div id="targetPriceWrap" style="margin-top:12px;">
+        <div class="field-label"><span>🎯 Hedef Fiyat Alarmı (₺ — Opsiyonel)</span></div>
+        <input type="number" id="inpTarget" class="field-input mono" placeholder="Örn: 5200 (boş bırakılırsa her düşüşte bildirir)" />
+      </div>
+
+      <button class="btn-submit-mint" id="sheetSubmitBtn" onclick="submitTrackOrVariant()">⚡ Hemen Takibe Al &amp; Tüm Mağazaları Tara</button>
+    </div>
+  </div>
+
+  <!-- 2) ANLIK BULUT AKSİYONLARI SHEET -->
+  <div class="backdrop" id="actionsBackdrop" onclick="if(event.target===this)closeSheets()">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h3>⚡ Anlık Bulut Tetikleyicileri</h3>
+        <button class="mini-btn" onclick="closeSheets()">✖ Kapat</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button class="cta-link" style="margin:0;justify-content:flex-start;" onclick="closeSheets();triggerInstant('telegram_dinle.yml',{action:'price_check_all'},'Tüm takipli ürün fiyatları 13 kaynaktan yenileniyor...')">
+          🔄 <span><b>Fiyatları Şimdi Tara</b> — Takipli ürünleri 6 katmandan anında güncelle</span>
+        </button>
+        <button class="cta-link" style="margin:0;justify-content:flex-start;" onclick="closeSheets();triggerInstant('cekilis_bot.yml',{cadence:'daily',demo:'false'},'Tüm çekilişler ve ücretsiz uygulamalar taranıyor...')">
+          🚀 <span><b>Tüm Çekiliş &amp; Uygulamaları Tara</b> — MPİ, Play Store ve App Store güncelle</span>
+        </button>
+        <button class="cta-link" style="margin:0;justify-content:flex-start;" onclick="closeSheets();triggerInstant('telegram_dinle.yml',{action:'poll'},'Bekleyen Telegram mesajları işleniyor...')">
+          📨 <span><b>Telegram Kuyruğunu İşle</b> — Bot sohbetine yazdıklarınızı hemen al</span>
+        </button>
+        <button class="mini-btn danger" style="justify-content:center;padding:11px;margin-top:6px;" onclick="logoutToken()">
+          🔒 Bu Tarayıcıdan Anahtarı Kaldır (Çıkış)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3) CİHAZ / CHROME / TELEFON EŞLEŞTİRME SHEET -->
+  <div class="backdrop" id="shareBackdrop" onclick="if(event.target===this)closeSheets()">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h3>📲 Başka Tarayıcıya veya Telefona Bağla</h3>
+        <button class="mini-btn" onclick="closeSheets()">✖ Kapat</button>
+      </div>
+      <p style="font-size:0.84rem;color:var(--text-sec);margin-bottom:14px;">
+        Bu tek tık giriş linkini kopyalayıp <b>Chrome adres çubuğuna yapıştırın</b> veya telefonunuzda açıp <b>"Ana Ekrana Ekle"</b> deyin. Açıldığı anda anahtar cihazınıza kaydedilir ve adres çubuğundan silinir.
+      </p>
+      <div class="input-group">
+        <input type="text" id="magicLinkInput" class="field-input mono" readonly onclick="this.select()" style="font-size:0.78rem;" />
+        <button class="paste-btn" onclick="copyMagicLink()">📋 Kopyala</button>
+      </div>
     </div>
   </div>
 
@@ -275,9 +931,12 @@
     const STORAGE_KEY = "cihan_cekilis_gh_pat";
     let dashboardData = null;
     let activeTab = "products";
+    let editingProductId = null;
+    let hideWatchFaces = false;
+    let expandedCards = {};
     let pollTimer = null;
 
-    // URL #token=... ile açıldıysa otomatik kaydet ve adres çubuğundan temizle
+    // URL #token=... ile açıldıysa otomatik kaydet ve URL'den anında sil
     (function checkHashToken() {
       if (location.hash.startsWith("#token=")) {
         const t = decodeURIComponent(location.hash.slice(7)).trim();
@@ -286,6 +945,13 @@
       }
     })();
 
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2800);
+    }
+
     function getToken() { return (localStorage.getItem(STORAGE_KEY) || "").trim(); }
 
     function logoutToken() {
@@ -293,28 +959,94 @@
       location.reload();
     }
 
-    function openShareModal() {
+    async function pasteInto(inputId) {
+      const el = document.getElementById(inputId);
+      try {
+        const text = await navigator.clipboard.readText();
+        if (text && text.trim()) {
+          el.value = text.trim();
+          showToast("📋 Panodan yapıştırıldı!");
+          return;
+        }
+      } catch (e) {}
+      el.focus();
+      showToast("Kutuya basılı tutup Yapıştır (Ctrl+V) yapabilirsiniz");
+    }
+
+    function setVariantVal(v) {
+      document.getElementById("inpVariant").value = v;
+      syncChipHighlights();
+    }
+
+    function toggleChip(val) {
+      const inp = document.getElementById("inpVariant");
+      const parts = inp.value.split(",").map(s => s.trim()).filter(Boolean);
+      const idx = parts.findIndex(p => p.toLowerCase() === val.toLowerCase());
+      if (idx >= 0) {
+        parts.splice(idx, 1);
+      } else {
+        // Yeni ayakkabı numarası seçildiyse önceki numarayı değiştir
+        if (val.endsWith("numara")) {
+          for (let i = parts.length - 1; i >= 0; i--) {
+            if (parts[i].endsWith("numara")) parts.splice(i, 1);
+          }
+        }
+        parts.push(val);
+      }
+      inp.value = parts.join(", ");
+      syncChipHighlights();
+    }
+
+    function syncChipHighlights() {
+      const cur = document.getElementById("inpVariant").value.toLowerCase();
+      document.querySelectorAll(".size-chip").forEach(btn => {
+        const m = btn.getAttribute("onclick").match(/'([^']+)'/);
+        if (m) btn.classList.toggle("selected", cur.includes(m[1].toLowerCase()));
+      });
+    }
+
+    document.addEventListener("input", e => {
+      if (e.target && e.target.id === "inpVariant") syncChipHighlights();
+    });
+
+    function openTrackSheet(editPid = null, currentVariant = "", prodName = "") {
+      editingProductId = editPid;
+      document.getElementById("trackBackdrop").classList.add("open");
+      if (editPid) {
+        document.getElementById("trackSheetTitle").textContent = "📏 Beden / Ölçü Güncelle";
+        document.getElementById("productUrlFieldWrap").style.display = "none";
+        document.getElementById("targetPriceWrap").style.display = "none";
+        document.getElementById("inpVariant").value = currentVariant || "";
+        document.getElementById("sheetSubmitBtn").textContent = `📏 "${prodName.slice(0,24)}..." İçin Kaydet & Yeniden Tara`;
+      } else {
+        document.getElementById("trackSheetTitle").textContent = "⚡ Yeni Ürün Fiyat Takibi (13 Kaynak)";
+        document.getElementById("productUrlFieldWrap").style.display = "block";
+        document.getElementById("targetPriceWrap").style.display = "block";
+        document.getElementById("sheetSubmitBtn").textContent = "⚡ Hemen Takibe Al & Tüm Mağazaları Tara";
+      }
+      syncChipHighlights();
+    }
+
+    function openActionsSheet() {
+      document.getElementById("actionsBackdrop").classList.add("open");
+    }
+
+    function openShareSheet() {
       const t = getToken();
       if (!t) return;
-      const magicUrl = `${location.origin}${location.pathname}#token=${encodeURIComponent(t)}`;
-      const inp = document.getElementById("magicLinkInput");
-      inp.value = magicUrl;
-      document.getElementById("shareModal").style.display = "block";
-      inp.focus();
-      inp.select();
+      document.getElementById("magicLinkInput").value = `${location.origin}${location.pathname}#token=${encodeURIComponent(t)}`;
+      document.getElementById("shareBackdrop").classList.add("open");
+    }
+
+    function closeSheets() {
+      document.querySelectorAll(".backdrop").forEach(b => b.classList.remove("open"));
     }
 
     async function copyMagicLink() {
       const inp = document.getElementById("magicLinkInput");
       inp.select();
-      try {
-        await navigator.clipboard.writeText(inp.value);
-      } catch (e) {
-        document.execCommand("copy");
-      }
-      const btn = document.getElementById("copyMagicBtn");
-      btn.textContent = "✅ Kopyalandı! Chrome'a Yapıştır";
-      setTimeout(() => { btn.textContent = "📋 Linki Kopyala"; }, 3000);
+      try { await navigator.clipboard.writeText(inp.value); } catch (e) { document.execCommand("copy"); }
+      showToast("✅ Tek tık bağlantı linki kopyalandı!");
     }
 
     async function ghFetch(path, options = {}) {
@@ -335,13 +1067,13 @@
       errEl.style.display = "none";
       const ok = await loadDashboardData();
       if (!ok) {
-        errEl.textContent = "Bağlantı başarısız: Anahtarın casac55/turkiye-cekilis-bot deposuna okuma/Actions izni olduğundan emin olun.";
+        errEl.textContent = "Anahtar doğrulanamadı. casac55/turkiye-cekilis-bot deposu için izni kontrol edin.";
         errEl.style.display = "block";
       }
     }
 
     function fmtTL(v) {
-      if (!v || v <= 0) return "Ücretsiz";
+      if (!v || v <= 0) return "0 ₺";
       return Math.round(v).toLocaleString("tr-TR") + " ₺";
     }
 
@@ -363,6 +1095,7 @@
         document.getElementById("authCard").style.display = "block";
         document.getElementById("mainApp").style.display = "none";
         document.getElementById("topActions").style.display = "none";
+        document.getElementById("bottomDock").style.display = "none";
         return false;
       }
 
@@ -370,20 +1103,20 @@
       if (resp.status === 401 || resp.status === 403) {
         document.getElementById("authCard").style.display = "block";
         document.getElementById("mainApp").style.display = "none";
+        document.getElementById("bottomDock").style.display = "none";
         return false;
       }
 
       document.getElementById("authCard").style.display = "none";
       document.getElementById("mainApp").style.display = "block";
       document.getElementById("topActions").style.display = "flex";
+      document.getElementById("bottomDock").style.display = "flex";
 
       if (resp.status === 200) {
         const meta = await resp.json();
         dashboardData = JSON.parse(b64DecodeUnicode(meta.content));
-        renderAll();
-      } else {
-        document.getElementById("view-products").innerHTML =
-          `<div class="empty-box">İlk Web Dashboard verisi hazırlanıyor. Yukarıdan <b>🚀 Tümünü Şimdi Tara</b> butonuna basın.</div>`;
+        renderSpotlightAndCounts();
+        renderActiveView();
       }
       checkRunningWorkflows();
       return true;
@@ -392,15 +1125,31 @@
     function switchTab(tab) {
       activeTab = tab;
       ["products", "sweepstakes", "gplay", "appstore"].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.toggle("active", t === tab);
+        document.getElementById(`nav-${t}`).classList.toggle("active", t === tab);
         document.getElementById(`view-${t}`).style.display = (t === tab) ? "block" : "none";
       });
+      document.getElementById("watchFilterBtn").style.display = (tab === "gplay") ? "inline-flex" : "none";
+      renderActiveView();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function renderAll() {
+    function toggleHideWatches() {
+      hideWatchFaces = !hideWatchFaces;
+      const btn = document.getElementById("watchFilterBtn");
+      btn.classList.toggle("mint", hideWatchFaces);
+      btn.textContent = hideWatchFaces ? "⌚ Saat Kadranları Gizli" : "⌚ Saat Kadranlarını Gizle";
+      renderActiveView();
+    }
+
+    function toggleExpandOffers(pid) {
+      expandedCards[pid] = !expandedCards[pid];
+      renderActiveView();
+    }
+
+    function renderSpotlightAndCounts() {
       if (!dashboardData) return;
       document.getElementById("lastUpdatedTxt").textContent =
-        `Son Güncelleme: ${dashboardData.updated_at_tr || "-"} • Samsun & Türkiye Geneli Aktif`;
+        `Son senkron: ${dashboardData.updated_at_tr || "-"} • Samsun & TR`;
 
       const prods = dashboardData.tracked_products || [];
       const sweeps = dashboardData.sweepstakes || [];
@@ -413,129 +1162,207 @@
       document.getElementById("cntGplay").textContent = gplay.length;
       document.getElementById("cntAppstore").textContent = appstore.length + others.length;
 
-      // 1. ÜRÜN FİYAT TAKİBİ
-      const pRoot = document.getElementById("view-products");
-      if (!prods.length) {
-        pRoot.innerHTML = `<div class="empty-box">Henüz takip edilen ürün yok. Yukarıdaki formdan ürün linki veya adı ve beden/ölçü girerek anında başlatabilirsiniz.</div>`;
-      } else {
-        pRoot.innerHTML = `<div class="cards-grid">` + prods.map(p => {
-          const low = p.last_lowest_price_try;
-          const med = p.last_median_price_try;
-          const belowPct = (low && med && med > low) ? Math.round(((med - low) / med) * 1000) / 10 : 0;
-          const qEnc = encodeURIComponent((p.query + " " + (p.variant_note || "")).trim());
-          const offers = (p.offers || []).slice(0, 6);
-          return `
-            <div class="item-card">
-              <div>
-                <div class="meta-row" style="margin-bottom:6px;">
-                  <span class="badge badge-blue">${esc(p.product_id)}</span>
-                  ${p.variant_note ? `<span class="badge badge-purple">📏 ${esc(p.variant_note)}</span>` : `<span class="badge badge-amber">📏 Beden belirtilmedi</span>`}
-                  ${belowPct >= 8 ? `<span class="badge badge-green">🔥 Piyasanın %${belowPct} Altında!</span>` : ""}
+      // ÖNE ÇIKANLAR KARUSELİ
+      const cards = [];
+      if (prods.length) {
+        const p0 = prods[0];
+        const low = p0.last_lowest_price_try || 0;
+        const med = p0.last_median_price_try || 0;
+        const diff = (med > low && low > 0) ? Math.round(med - low) : 0;
+        cards.push(`
+          <div class="spot-card highlight" onclick="switchTab('products')">
+            <div class="spot-kicker">🔥 EN İYİ FİYAT AVANTAJI</div>
+            <div class="spot-val mono">${low ? fmtTL(low) : "Taranıyor"}</div>
+            <div class="spot-desc">${diff > 0 ? `${diff.toLocaleString("tr-TR")} ₺ piyasa altı • ` : ""}${esc(p0.name)}</div>
+          </div>
+        `);
+      }
+      if (sweeps.length) {
+        const freeSweeps = sweeps.filter(s => (s.requirements?.estimated_cost_try || 0) <= 0);
+        const topS = freeSweeps[0] || sweeps[0];
+        cards.push(`
+          <div class="spot-card" onclick="switchTab('sweepstakes')">
+            <div class="spot-kicker">🎯 GÜNCEL ÇEKİLİŞLER</div>
+            <div class="spot-val mono">${sweeps.length} Aktif</div>
+            <div class="spot-desc">${esc(topS.title)}</div>
+          </div>
+        `);
+      }
+      cards.push(`
+        <div class="spot-card" onclick="switchTab('gplay')">
+          <div class="spot-kicker">🎁 BUGÜN 0 ₺ UYGULAMA &amp; OYUN</div>
+          <div class="spot-val mono">${gplay.length + appstore.length + others.length} Hediye</div>
+          <div class="spot-desc">${gplay.length} Play Store • ${appstore.length} App Store • ${others.length} PC</div>
+        </div>
+      `);
+      document.getElementById("spotlightTrack").innerHTML = cards.join("");
+    }
+
+    function renderActiveView() {
+      if (!dashboardData) return;
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+
+      if (activeTab === "products") {
+        const prods = (dashboardData.tracked_products || []).filter(p =>
+          !q || (p.name + " " + (p.variant_note || "") + " " + (p.last_lowest_store || "")).toLowerCase().includes(q)
+        );
+        const root = document.getElementById("view-products");
+        if (!prods.length) {
+          root.innerHTML = `<div class="empty-state">Takip edilen ürün bulunamadı.<br><br>Alttaki parlak yeşil <b>(+)</b> butonuna dokunarak link veya ürün adıyla hemen ekleyebilirsiniz.</div>`;
+          return;
+        }
+        root.innerHTML = `<div class="section-head"><h2>💰 Ürün Fiyat Takibim</h2><span>6 Katman • 13 Kaynak</span></div><div class="feed-list">` +
+          prods.map(p => {
+            const low = p.last_lowest_price_try || 0;
+            const med = p.last_median_price_try || 0;
+            const sav = (med > low && low > 0) ? Math.round(med - low) : 0;
+            const belowPct = (sav > 0 && med > 0) ? Math.round((sav / med) * 1000) / 10 : 0;
+            const barPct = (med > 0 && low > 0) ? Math.max(18, Math.min(95, Math.round((low / (med * 1.15)) * 100))) : 55;
+            const allOffers = p.offers || [];
+            const isExp = !!expandedCards[p.product_id];
+            const visibleOffers = isExp ? allOffers : allOffers.slice(0, 3);
+            const qEnc = encodeURIComponent((p.query + " " + (p.variant_note || "")).trim());
+
+            return `
+              <article class="card">
+                <div class="pill-row">
+                  <span class="pill pill-zinc mono">${esc(p.product_id)}</span>
+                  ${p.variant_note
+                    ? `<span class="pill pill-mint" style="cursor:pointer;" onclick="openTrackSheet('${esc(p.product_id)}','${esc(p.variant_note)}','${esc(p.name)}')">📏 ${esc(p.variant_note)} ✎</span>`
+                    : `<span class="pill pill-amber" style="cursor:pointer;" onclick="openTrackSheet('${esc(p.product_id)}','','${esc(p.name)}')">+ Beden / Ölçü Ekle</span>`}
+                  ${belowPct >= 5 ? `<span class="pill pill-mint mono">🔥 %${belowPct} Piyasa Altı (-${sav.toLocaleString("tr-TR")} ₺)</span>` : ""}
                 </div>
-                <h3>${esc(p.name)}</h3>
-                <div class="price-box" style="margin-top:10px;">
-                  <div>
-                    <div style="font-size:0.75rem;color:var(--muted);">En Uygun Net Fiyat (${esc(p.last_lowest_store || "-")})</div>
-                    <div class="price-big">${low ? fmtTL(low) : "Taranıyor..."}</div>
-                  </div>
-                  <div style="text-align:right;">
-                    <div style="font-size:0.75rem;color:var(--muted);">Piyasa Medyanı (${p.offer_count || 0} teklif)</div>
-                    <div style="font-weight:700;">${med ? fmtTL(med) : "-"}</div>
-                  </div>
-                </div>
-                ${offers.length ? `<div class="offers-list" style="margin-top:10px;">` + offers.map((o, i) => `
-                  <div class="offer-row">
+                <h3 class="card-title">${esc(p.name)}</h3>
+
+                <div class="price-hero">
+                  <div class="price-hero-top">
                     <div>
-                      <b>${i + 1}. ${esc(o.store)}</b> ${o.seller ? `<span style="color:var(--muted);font-size:0.76rem;">(${esc(o.seller)})</span>` : ""}
-                      ${p.variant_note ? (o.variant_match === "matched" ? ` <span class="badge badge-green">✅ Eşleşti</span>` : "") : ""}
-                      ${o.coupon_note ? `<div style="font-size:0.74rem;color:#fbbf24;">${esc(o.coupon_note)}</div>` : ""}
+                      <div class="best-price-label">En Uygun Net Fiyat • <b>${esc(p.last_lowest_store || "-")}</b></div>
+                      <div class="best-price-val mono">${low ? fmtTL(low) : "Taranıyor..."}</div>
                     </div>
-                    <div style="text-align:right;white-space:nowrap;">
-                      ${o.list_price_try && o.list_price_try > o.price_try ? `<span class="strike">${fmtTL(o.list_price_try)}</span>` : ""}
-                      <a href="${esc(o.url)}" target="_blank" class="btn btn-sm btn-green">${fmtTL(o.price_try)} ↗</a>
+                    <div class="median-block">
+                      <div class="best-price-label">Piyasa Medyanı (${p.offer_count || allOffers.length} satıcı)</div>
+                      <div class="median-val mono">${med ? fmtTL(med) : "-"}</div>
                     </div>
                   </div>
-                `).join("") + `</div>` : ""}
-              </div>
-              <div>
-                <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
-                  <a class="btn btn-sm" target="_blank" href="https://www.trendyol.com/sr?q=${qEnc}">🟠 Trendyol</a>
-                  <a class="btn btn-sm" target="_blank" href="https://www.hepsiburada.com/ara?q=${qEnc}">🟠 Hepsiburada</a>
-                  <a class="btn btn-sm" target="_blank" href="https://www.amazon.com.tr/s?k=${qEnc}">📦 Amazon TR</a>
+                  <div class="range-track" title="En uygun fiyatın piyasa medyanına göre konumu">
+                    <div class="range-fill" style="width:${barPct}%"></div>
+                  </div>
                 </div>
-                <div style="display:flex;gap:8px;">
-                  <button class="btn-sm" style="flex:1;" onclick="promptVariant('${esc(p.product_id)}', '${esc(p.variant_note || "")}')">📏 Beden/Ölçü Güncelle</button>
-                  <button class="btn-sm btn-red" onclick="deleteProduct('${esc(p.product_id)}')">🗑️ Sil</button>
+
+                ${visibleOffers.length ? `<div class="sellers-wrap">` + visibleOffers.map((o, i) => `
+                  <div class="seller-row">
+                    <div style="min-width:0;">
+                      <div class="seller-name">${i === 0 ? "🥇 " : (i === 1 ? "🥈 " : (i === 2 ? "🥉 " : `${i+1}. `))}${esc(o.store)} <span class="seller-sub">${o.seller ? `• ${esc(o.seller)}` : ""}</span>
+                        ${p.variant_note && o.variant_match === "matched" ? `<span class="pill pill-mint" style="padding:1px 6px;font-size:0.68rem;">✅ Eşleşti</span>` : ""}
+                      </div>
+                      ${o.coupon_note ? `<div class="seller-coupon">${esc(o.coupon_note)}</div>` : ""}
+                    </div>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      ${o.list_price_try && o.list_price_try > o.price_try ? `<span class="strike mono">${fmtTL(o.list_price_try)}</span>` : ""}
+                      <a class="buy-pill mono" target="_blank" href="${esc(o.url)}">${fmtTL(o.price_try)} ↗</a>
+                    </div>
+                  </div>
+                `).join("") + (allOffers.length > 3 ? `
+                  <button class="expand-btn" onclick="toggleExpandOffers('${esc(p.product_id)}')">
+                    ${isExp ? "▲ Satıcı Listesini Daralt" : `▾ Diğer ${allOffers.length - 3} Satıcı Teklifini Gör (Toplam ${allOffers.length})`}
+                  </button>
+                ` : "") + `</div>` : ""}
+
+                <div class="card-actions">
+                  <div class="store-shortcuts">
+                    <a class="mini-link" target="_blank" href="https://www.trendyol.com/sr?q=${qEnc}">🟠 Trendyol</a>
+                    <a class="mini-link" target="_blank" href="https://www.hepsiburada.com/ara?q=${qEnc}">🟠 Hepsiburada</a>
+                    <a class="mini-link" target="_blank" href="https://www.amazon.com.tr/s?k=${qEnc}">📦 Amazon TR</a>
+                  </div>
+                  <div style="display:flex;gap:6px;">
+                    <button class="mini-btn" onclick="openTrackSheet('${esc(p.product_id)}','${esc(p.variant_note || "")}','${esc(p.name)}')">📏 Beden</button>
+                    <button class="mini-btn danger" onclick="deleteProduct('${esc(p.product_id)}')">🗑️</button>
+                  </div>
                 </div>
-              </div>
-            </div>
-          `;
-        }).join("") + `</div>`;
+              </article>
+            `;
+          }).join("") + `</div>`;
       }
 
-      // 2. GÜNCEL ÇEKİLİŞLER
-      const sRoot = document.getElementById("view-sweepstakes");
-      sRoot.innerHTML = !sweeps.length
-        ? `<div class="empty-box">Şu an süresi devam eden çekiliş bulunmuyor.</div>`
-        : `<div class="cards-grid">` + sweeps.map(c => `
-            <div class="item-card">
-              <div>
-                <div class="meta-row" style="margin-bottom:6px;">
-                  <span class="badge badge-blue">${c.analytics?.priority_score || 50} Puan</span>
-                  ${c.legal?.mpi_verified ? `<span class="badge badge-green">🏛️ MPİ İzinli</span>` : `<span class="badge badge-purple">📱 Kampanya</span>`}
-                  <span class="badge badge-amber">${(c.requirements?.estimated_cost_try || 0) <= 0 ? "Ücretsiz" : fmtTL(c.requirements.estimated_cost_try)}</span>
+      else if (activeTab === "sweepstakes") {
+        const sweeps = (dashboardData.sweepstakes || []).filter(c =>
+          !q || (c.title + " " + (c.organizer || "")).toLowerCase().includes(q)
+        );
+        const root = document.getElementById("view-sweepstakes");
+        root.innerHTML = `<div class="section-head"><h2>🎯 Güncel Çekilişler</h2><span>Samsun &amp; Türkiye Geneli</span></div>` +
+          (!sweeps.length ? `<div class="empty-state">Aramanızla eşleşen aktif çekiliş yok.</div>` :
+          `<div class="feed-list">` + sweeps.map(c => {
+            const isFree = (c.requirements?.estimated_cost_try || 0) <= 0;
+            return `
+              <article class="card">
+                <div class="pill-row">
+                  <span class="pill pill-mint mono">${c.analytics?.priority_score || 50} Puan</span>
+                  ${c.legal?.mpi_verified ? `<span class="pill pill-mint">🏛️ MPİ İzinli</span>` : `<span class="pill pill-zinc">📱 Kampanya</span>`}
+                  <span class="pill ${isFree ? 'pill-mint' : 'pill-amber'} mono">${isFree ? "Ücretsiz Katılım" : fmtTL(c.requirements.estimated_cost_try)}</span>
                 </div>
-                <h3>${esc(c.title)}</h3>
-                <p style="font-size:0.83rem;color:var(--muted);margin-top:6px;">
-                  🎁 Ödül: <b>${fmtTL(c.top_prize_value_try)}</b> • 🎲 Şans: ${esc(c.analytics?.estimated_odds_label || "-")}
-                </p>
-                <p style="font-size:0.8rem;color:var(--muted);margin-top:4px;">
-                  ⏰ Son Katılım: <b>${c.deadline_at ? new Date(c.deadline_at).toLocaleString("tr-TR") : "Belirtilmemiş"}</b>
-                </p>
-              </div>
-              <a class="btn btn-primary" target="_blank" href="${esc(c.entry_url)}">Kampanya Sayfasını Aç ↗</a>
-            </div>
-          `).join("") + `</div>`;
+                <h3 class="card-title">${esc(c.title)}</h3>
+                <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:0.83rem;color:var(--text-sec);">
+                  <span>🎁 Ödül: <b class="mono" style="color:var(--text);">${fmtTL(c.top_prize_value_try)}</b></span>
+                  <span>🎲 Şans: <span class="mono">${esc(c.analytics?.estimated_odds_label || "-")}</span></span>
+                </div>
+                <div style="font-size:0.78rem;color:var(--text-muted);margin-top:6px;">
+                  ⏰ Son Katılım: <b class="mono" style="color:var(--text-sec);">${c.deadline_at ? new Date(c.deadline_at).toLocaleString("tr-TR") : "Belirtilmemiş"}</b>
+                </div>
+                <a class="cta-link" target="_blank" href="${esc(c.entry_url)}">Kampanya Sayfasına Git ↗</a>
+              </article>
+            `;
+          }).join("") + `</div>`);
+      }
 
-      // 3. GOOGLE PLAY
-      const gRoot = document.getElementById("view-gplay");
-      gRoot.innerHTML = !gplay.length
-        ? `<div class="empty-box">Şu an Google Play'de ücretsize düşen kayıtlı uygulama yok.</div>`
-        : `<div class="cards-grid">` + gplay.map(a => `
-            <div class="item-card">
-              <div>
-                <span class="badge badge-green" style="margin-bottom:6px;">🤖 Google Play • 0 ₺</span>
-                <h3>${esc(a.title)}</h3>
-                <p style="font-size:0.86rem;color:#cbd5e1;margin-top:8px;">${esc(a.purpose)}</p>
+      else if (activeTab === "gplay") {
+        const apps = (dashboardData.google_play_apps || []).filter(a => {
+          if (hideWatchFaces && (a.purpose + " " + a.title).toLowerCase().includes("saat kadran")) return false;
+          return !q || (a.title + " " + a.purpose).toLowerCase().includes(q);
+        });
+        const root = document.getElementById("view-gplay");
+        root.innerHTML = `<div class="section-head"><h2>🤖 Google Play Ücretsiz</h2><span>Anlık 0 ₺ Doğrulamalı</span></div>` +
+          (!apps.length ? `<div class="empty-state">Filtreye uyan uygulama bulunamadı.</div>` :
+          `<div class="feed-list">` + apps.map(a => `
+            <article class="card">
+              <div class="pill-row">
+                <span class="pill pill-mint mono">🤖 Google Play • 0 ₺</span>
               </div>
-              <a class="btn btn-green" target="_blank" href="${esc(a.url)}">Google Play'de Aç ↗</a>
-            </div>
-          `).join("") + `</div>`;
+              <h3 class="card-title">${esc(a.title)}</h3>
+              <p style="font-size:0.87rem;color:var(--text-sec);margin-top:8px;">${esc(a.purpose)}</p>
+              <a class="cta-link" target="_blank" href="${esc(a.url)}">Google Play'den Ücretsiz İndir ↗</a>
+            </article>
+          `).join("") + `</div>`);
+      }
 
-      // 4. APP STORE & OYUNLAR
-      const aRoot = document.getElementById("view-appstore");
-      const combinedApps = [
-        ...appstore.map(x => Object.assign({}, x, { tag: "🍎 App Store • Ücretsiz" })),
-        ...others.map(x => Object.assign({}, x, { tag: `🎁 ${x.organizer || "Ücretsiz Hediye"}` }))
-      ];
-      aRoot.innerHTML = !combinedApps.length
-        ? `<div class="empty-box">Şu an App Store veya ücretsiz oyun kaydı yok.</div>`
-        : `<div class="cards-grid">` + combinedApps.map(a => `
-            <div class="item-card">
-              <div>
-                <span class="badge badge-purple" style="margin-bottom:6px;">${esc(a.tag)}</span>
-                <h3>${esc(a.title)}</h3>
-                <p style="font-size:0.86rem;color:#cbd5e1;margin-top:8px;">${esc(a.purpose)}</p>
+      else if (activeTab === "appstore") {
+        const combined = [
+          ...(dashboardData.app_store_apps || []).map(x => Object.assign({}, x, { badge: "🍎 App Store • 0 ₺" })),
+          ...(dashboardData.other_freebies || []).map(x => Object.assign({}, x, { badge: `🎁 ${x.organizer || "Ücretsiz Oyun"}` }))
+        ].filter(a => !q || (a.title + " " + a.purpose).toLowerCase().includes(q));
+
+        const root = document.getElementById("view-appstore");
+        root.innerHTML = `<div class="section-head"><h2>🍎 App Store &amp; 🎁 Oyunlar</h2><span>Çekilişsiz %100 Ücretsiz</span></div>` +
+          (!combined.length ? `<div class="empty-state">Kayıt bulunamadı.</div>` :
+          `<div class="feed-list">` + combined.map(a => `
+            <article class="card">
+              <div class="pill-row">
+                <span class="pill pill-zinc">${esc(a.badge)}</span>
+                ${a.deadline_tr && a.deadline_tr !== "Sınırlı süre" ? `<span class="pill pill-amber mono">⏰ ${esc(a.deadline_tr)}</span>` : ""}
               </div>
-              <a class="btn btn-primary" target="_blank" href="${esc(a.url)}">Mağaza / Hediye Sayfası ↗</a>
-            </div>
-          `).join("") + `</div>`;
+              <h3 class="card-title">${esc(a.title)}</h3>
+              <p style="font-size:0.87rem;color:var(--text-sec);margin-top:8px;">${esc(a.purpose)}</p>
+              <a class="cta-link" target="_blank" href="${esc(a.url)}">Mağaza / Hediye Sayfasını Aç ↗</a>
+            </article>
+          `).join("") + `</div>`);
+      }
     }
 
     async function triggerInstant(workflowFile, inputs, statusMsg) {
       const banner = document.getElementById("liveBanner");
-      document.getElementById("liveBannerText").textContent = statusMsg || "Anlık işlem tetiklendi...";
+      document.getElementById("liveBannerText").textContent = statusMsg || "Anlık işlem başlatıldı...";
       banner.style.display = "flex";
+      showToast("⚡ Bulut işlemi 1 saniyede tetiklendi!");
 
       const resp = await ghFetch(`actions/workflows/${workflowFile}/dispatches`, {
         method: "POST",
@@ -546,36 +1373,38 @@
       if (resp.status === 204) {
         startWorkflowWatcher();
       } else {
-        const txt = await resp.text();
-        alert("Tetikleme hatası (" + resp.status + "): Anahtarınızda Actions (Read & Write) izni olduğundan emin olun.\n" + txt);
+        showToast("⚠️ Tetikleme hatası (" + resp.status + ") — Anahtar iznini kontrol edin");
         banner.style.display = "none";
       }
     }
 
-    function submitInstantTrack() {
-      const prod = document.getElementById("inpProduct").value.trim();
+    function submitTrackOrVariant() {
       const variant = document.getElementById("inpVariant").value.trim();
+      if (editingProductId) {
+        if (!variant) { showToast("Lütfen bir beden veya ölçü seçin/yazın"); return; }
+        const pid = editingProductId;
+        closeSheets();
+        triggerInstant("telegram_dinle.yml", {
+          action: "set_variant",
+          product_id: pid,
+          variant_note: variant
+        }, `${pid} için "${variant}" kaydedilip yeniden taranıyor...`);
+        return;
+      }
+
+      const prod = document.getElementById("inpProduct").value.trim();
       const target = document.getElementById("inpTarget").value.trim();
-      if (!prod) { alert("Lütfen ürün linki veya ürün adı girin."); return; }
+      if (!prod) { showToast("Lütfen ürün linki veya ürün adı girin"); return; }
       document.getElementById("inpProduct").value = "";
       document.getElementById("inpVariant").value = "";
       document.getElementById("inpTarget").value = "";
+      closeSheets();
       triggerInstant("telegram_dinle.yml", {
         action: "track",
         track_input: prod,
         variant_note: variant,
         target_price: target
-      }, `"${prod.slice(0, 35)}..." tüm 13 kaynaktan anlık taranıyor (~20 sn)...`);
-    }
-
-    function promptVariant(pid, currentVal) {
-      const val = prompt("İstediğiniz beden, ayakkabı numarası, renk veya ölçüyü yazın (Örn: 39 numara, M beden, 256 GB):", currentVal || "");
-      if (val === null || !val.trim()) return;
-      triggerInstant("telegram_dinle.yml", {
-        action: "set_variant",
-        product_id: pid,
-        variant_note: val.trim()
-      }, `${pid} için "${val.trim()}" kaydedilip yeniden taranıyor...`);
+      }, `"${prod.slice(0, 32)}..." 13 kaynaktan taranıyor (~20 sn)...`);
     }
 
     function deleteProduct(pid) {
@@ -597,6 +1426,7 @@
           pollTimer = null;
           document.getElementById("liveBanner").style.display = "none";
           await loadDashboardData();
+          showToast("✅ Bulut taraması tamamlandı, veriler güncellendi!");
         }
         if (ticks > 35) {
           clearInterval(pollTimer);
