@@ -193,12 +193,28 @@
         <p id="lastUpdatedTxt">Özel GitHub Bulut Bağlantısı (casac55/turkiye-cekilis-bot)</p>
       </div>
       <div class="quick-actions" id="topActions" style="display:none;">
+        <button class="btn- sm" style="background:rgba(139,92,246,0.2);border-color:rgba(139,92,246,0.5);color:#ddd6fe;" onclick="openShareModal()">📲 Chrome / Telefona Aktar</button>
         <button class="btn-amber" onclick="triggerInstant('telegram_dinle.yml', {action:'poll'}, 'Telegram kuyruğu işleniyor...')">⚡ Telegram Kuyruğu İşle</button>
         <button class="btn-green" onclick="triggerInstant('telegram_dinle.yml', {action:'price_check_all'}, 'Tüm ürün fiyatları 13 kaynaktan yenileniyor...')">🔄 Fiyatları Şimdi Tara</button>
         <button class="btn-primary" onclick="triggerInstant('cekilis_bot.yml', {cadence:'daily', demo:'false'}, 'Tüm çekilişler ve ücretsiz uygulamalar taranıyor...')">🚀 Tümünü Şimdi Tara</button>
         <button class="btn-sm" onclick="logoutToken()" title="Anahtarı tarayıcıdan sil">🔒 Çıkış</button>
       </div>
     </header>
+
+    <!-- CHROME / TELEFON EŞLEŞTİRME MODALI -->
+    <div id="shareModal" class="panel-card" style="display:none;border-color:#8b5cf6;background:linear-gradient(135deg,#131c31,#1e1b4b);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h2 style="font-size:1.05rem;">📲 Chrome veya Telefon Tarayıcısına Tek Tıkla Bağla</h2>
+        <button class="btn-sm" onclick="document.getElementById('shareModal').style.display='none'">✖ Kapat</button>
+      </div>
+      <p style="font-size:0.86rem;color:#cbd5e1;margin-bottom:10px;">
+        Aşağıdaki tek tık giriş linkini kopyalayıp <b>Google Chrome adres çubuğuna yapıştırıp Enter'a basın</b> (veya telefonunuzda açmak için kendinize gönderip tıklayın). Açıldığı anda anahtar otomatik kaydedilir ve adres çubuğundan temizlenir:
+      </p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <input type="text" id="magicLinkInput" readonly onclick="this.select()" style="flex:1;min-width:240px;font-family:monospace;font-size:0.82rem;" />
+        <button class="btn-primary" id="copyMagicBtn" onclick="copyMagicLink()">📋 Linki Kopyala</button>
+      </div>
+    </div>
 
     <div id="liveBanner">
       <div style="display:flex;align-items:center;gap:10px;">
@@ -275,6 +291,30 @@
     function logoutToken() {
       localStorage.removeItem(STORAGE_KEY);
       location.reload();
+    }
+
+    function openShareModal() {
+      const t = getToken();
+      if (!t) return;
+      const magicUrl = `${location.origin}${location.pathname}#token=${encodeURIComponent(t)}`;
+      const inp = document.getElementById("magicLinkInput");
+      inp.value = magicUrl;
+      document.getElementById("shareModal").style.display = "block";
+      inp.focus();
+      inp.select();
+    }
+
+    async function copyMagicLink() {
+      const inp = document.getElementById("magicLinkInput");
+      inp.select();
+      try {
+        await navigator.clipboard.writeText(inp.value);
+      } catch (e) {
+        document.execCommand("copy");
+      }
+      const btn = document.getElementById("copyMagicBtn");
+      btn.textContent = "✅ Kopyalandı! Chrome'a Yapıştır";
+      setTimeout(() => { btn.textContent = "📋 Linki Kopyala"; }, 3000);
     }
 
     async function ghFetch(path, options = {}) {
