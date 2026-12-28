@@ -1,0 +1,9 @@
+{
+  "name": "Cihan Çekiliş & Fiyat Takip Paneli",
+  "short_name": "Çekiliş & Fiyat",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#3b82f6",
+  "lang": "tr-TR"
+}

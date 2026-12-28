@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cihan Çekiliş, Ücretsiz Uygulama & Fiyat Takip Paneli</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0b1120" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #131c31;
+      --card-hover: #18233d;
+      --border: #243252;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #8b5cf6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding-bottom: 48px;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 16px; }
+    header {
+      background: linear-gradient(135deg, #131c31 0%, #1e1b4b 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand h1 { font-size: 1.25rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .brand p { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+    .quick-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    button, .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      padding: 9px 14px; border-radius: 10px; font-size: 0.85rem; font-weight: 600;
+      cursor: pointer; text-decoration: none; transition: all 0.15s ease;
+    }
+    button:hover, .btn:hover { background: var(--card-hover); border-color: #3b4f7c; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-green { background: rgba(16,185,129,0.16); border-color: rgba(16,185,129,0.4); color: #34d399; }
+    .btn-amber { background: rgba(245,158,11,0.16); border-color: rgba(245,158,11,0.4); color: #fbbf24; }
+    .btn-red { background: rgba(239,68,68,0.14); border-color: rgba(239,68,68,0.35); color: #f87171; }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
+
+    #liveBanner {
+      display: none;
+      background: rgba(59,130,246,0.15);
+      border: 1px solid rgba(59,130,246,0.5);
+      color: #93c5fd;
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .spinner {
+      width: 16px; height: 16px;
+      border: 2px solid rgba(147,197,253,0.3);
+      border-top-color: #60a5fa;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .auth-card, .panel-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 2fr 1.2fr 0.8fr auto;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    @media (max-width: 780px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+    input {
+      width: 100%;
+      background: #090e1a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+    }
+    input:focus { outline: none; border-color: var(--primary); }
+
+    .tabs {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 16px;
+    }
+    .tab-btn {
+      white-space: nowrap;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 0.74rem; font-weight: 600;
+    }
+    .badge-green { background: rgba(16,185,129,0.18); color: #34d399; }
+    .badge-blue { background: rgba(59,130,246,0.18); color: #60a5fa; }
+    .badge-amber { background: rgba(245,158,11,0.18); color: #fbbf24; }
+    .badge-purple { background: rgba(139,92,246,0.2); color: #c4b5fd; }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 14px;
+    }
+    .item-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .item-card h3 { font-size: 1rem; line-height: 1.35; }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 0.82rem; color: var(--muted); }
+    .price-box {
+      background: #090e1a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .price-big { font-size: 1.3rem; font-weight: 800; color: #34d399; }
+    .offers-list {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 0.83rem;
+    }
+    .offer-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 6px 8px; background: rgba(255,255,255,0.02); border-radius: 8px;
+    }
+    .strike { text-decoration: line-through; color: var(--muted); font-size: 0.78rem; margin-right: 4px; }
+    .empty-box {
+      text-align: center; padding: 36px 20px; color: var(--muted);
+      background: var(--card); border: 1px dashed var(--border); border-radius: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>🎯 Çekiliş, Ücretsiz Uygulama &amp; Fiyat Takip Paneli</h1>
+        <p id="lastUpdatedTxt">Özel GitHub Bulut Bağlantısı (casac55/turkiye-cekilis-bot)</p>
+      </div>
+      <div class="quick-actions" id="topActions" style="display:none;">
+        <button class="btn-amber" onclick="triggerInstant('telegram_dinle.yml', {action:'poll'}, 'Telegram kuyruğu işleniyor...')">⚡ Telegram Kuyruğu İşle</button>
+        <button class="btn-green" onclick="triggerInstant('telegram_dinle.yml', {action:'price_check_all'}, 'Tüm ürün fiyatları 13 kaynaktan yenileniyor...')">🔄 Fiyatları Şimdi Tara</button>
+        <button class="btn-primary" onclick="triggerInstant('cekilis_bot.yml', {cadence:'daily', demo:'false'}, 'Tüm çekilişler ve ücretsiz uygulamalar taranıyor...')">🚀 Tümünü Şimdi Tara</button>
+        <button class="btn-sm" onclick="logoutToken()" title="Anahtarı tarayıcıdan sil">🔒 Çıkış</button>
+      </div>
+    </header>
+
+    <div id="liveBanner">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="spinner"></span>
+        <span id="liveBannerText">Bulut işlemi çalışıyor...</span>
+      </div>
+      <button class="btn-sm" onclick="loadDashboardData()">Yenile</button>
+    </div>
+
+    <!-- GİRİŞ KARTI (Sadece ilk açılışta görünür; anahtar yalnızca tarayıcınızda saklanır) -->
+    <div id="authCard" class="auth-card" style="display:none;">
+      <h2 style="font-size:1.1rem;margin-bottom:8px;">🔐 Özel Bulut Paneline Bağlan</h2>
+      <p style="font-size:0.88rem;color:var(--muted);margin-bottom:14px;">
+        Verileriniz <b>casac55/turkiye-cekilis-bot</b> özel deponuzda şifreli/gizli tutulur. Her yerden görüntülemek ve
+        <b>1 saniyede anlık tetikleme</b> yapabilmek için GitHub Erişim Anahtarınızı (Personal Access Token) bir kez girin.
+        <i>(Yalnızca bu cihazın tarayıcısında saklanır, hiçbir sunucuya gönderilmez.)</i>
+      </p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <input type="password" id="ghTokenInput" placeholder="ghp_... veya github_pat_..." style="flex:1;min-width:240px;" />
+        <button class="btn-primary" onclick="saveTokenAndConnect()">Bağlan &amp; Paneli Aç</button>
+      </div>
+      <p id="authErr" style="color:#f87171;font-size:0.84rem;margin-top:10px;display:none;"></p>
+    </div>
+
+    <!-- ANA PANEL -->
+    <div id="mainApp" style="display:none;">
+      <!-- ANLIK ÜRÜN + BEDEN/ÖLÇÜ EKLEME KARTI -->
+      <div class="panel-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <h2 style="font-size:1rem;">⚡ Anlık Ürün Fiyat Takibi Ekle (6 Katman • 13 Kaynak)</h2>
+          <span class="badge badge-blue">Trendyol ty.gl kısa link, Hepsiburada, Amazon, N11 veya ürün adı</span>
+        </div>
+        <div class="form-grid">
+          <input type="text" id="inpProduct" placeholder="Ürün linki (https://ty.gl/...) veya ürün adı..." />
+          <input type="text" id="inpVariant" placeholder="📏 Beden / Ölçü / Ek Talep (Örn: 39 numara, Siyah)" />
+          <input type="number" id="inpTarget" placeholder="🎯 Hedef ₺ (Opsiyonel)" />
+          <button class="btn-primary" onclick="submitInstantTrack()">⚡ Hemen Takibe Al</button>
+        </div>
+      </div>
+
+      <!-- SEKMELER -->
+      <div class="tabs">
+        <button class="tab-btn active" id="tab-products" onclick="switchTab('products')">💰 Fiyat Takibim (<span id="cntProducts">0</span>)</button>
+        <button class="tab-btn" id="tab-sweepstakes" onclick="switchTab('sweepstakes')">🎯 Güncel Çekilişler (<span id="cntSweeps">0</span>)</button>
+        <button class="tab-btn" id="tab-gplay" onclick="switchTab('gplay')">🤖 Google Play Ücretsiz (<span id="cntGplay">0</span>)</button>
+        <button class="tab-btn" id="tab-appstore" onclick="switchTab('appstore')">🍎 App Store &amp; 🎁 Oyunlar (<span id="cntAppstore">0</span>)</button>
+      </div>
+
+      <div id="view-products"></div>
+      <div id="view-sweepstakes" style="display:none;"></div>
+      <div id="view-gplay" style="display:none;"></div>
+      <div id="view-appstore" style="display:none;"></div>
+    </div>
+  </div>
+
+  <script>
+    const REPO = "casac55/turkiye-cekilis-bot";
+    const STORAGE_KEY = "cihan_cekilis_gh_pat";
+    let dashboardData = null;
+    let activeTab = "products";
+    let pollTimer = null;
+
+    // URL #token=... ile açıldıysa otomatik kaydet ve adres çubuğundan temizle
+    (function checkHashToken() {
+      if (location.hash.startsWith("#token=")) {
+        const t = decodeURIComponent(location.hash.slice(7)).trim();
+        if (t) localStorage.setItem(STORAGE_KEY, t);
+        history.replaceState(null, "", location.pathname + location.search);
+      }
+    })();
+
+    function getToken() { return (localStorage.getItem(STORAGE_KEY) || "").trim(); }
+
+    function logoutToken() {
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    }
+
+    async function ghFetch(path, options = {}) {
+      const token = getToken();
+      const headers = Object.assign({
+        "Accept": "application/vnd.github+json",
+        "Authorization": `Bearer ${token}`,
+        "X-GitHub-Api-Version": "2022-11-28"
+      }, options.headers || {});
+      return fetch(`https://api.github.com/repos/${REPO}/${path}`, Object.assign({}, options, { headers }));
+    }
+
+    async function saveTokenAndConnect() {
+      const val = document.getElementById("ghTokenInput").value.trim();
+      const errEl = document.getElementById("authErr");
+      if (!val) return;
+      localStorage.setItem(STORAGE_KEY, val);
+      errEl.style.display = "none";
+      const ok = await loadDashboardData();
+      if (!ok) {
+        errEl.textContent = "Bağlantı başarısız: Anahtarın casac55/turkiye-cekilis-bot deposuna okuma/Actions izni olduğundan emin olun.";
+        errEl.style.display = "block";
+      }
+    }
+
+    function fmtTL(v) {
+      if (!v || v <= 0) return "Ücretsiz";
+      return Math.round(v).toLocaleString("tr-TR") + " ₺";
+    }
+
+    function esc(s) {
+      const d = document.createElement("div");
+      d.textContent = s || "";
+      return d.innerHTML;
+    }
+
+    function b64DecodeUnicode(str) {
+      const bin = atob(str.replace(/\s/g, ""));
+      const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+      return new TextDecoder("utf-8").decode(bytes);
+    }
+
+    async function loadDashboardData() {
+      const token = getToken();
+      if (!token) {
+        document.getElementById("authCard").style.display = "block";
+        document.getElementById("mainApp").style.display = "none";
+        document.getElementById("topActions").style.display = "none";
+        return false;
+      }
+
+      const resp = await ghFetch(`contents/reports/web_dashboard.json?t=${Date.now()}`);
+      if (resp.status === 401 || resp.status === 403) {
+        document.getElementById("authCard").style.display = "block";
+        document.getElementById("mainApp").style.display = "none";
+        return false;
+      }
+
+      document.getElementById("authCard").style.display = "none";
+      document.getElementById("mainApp").style.display = "block";
+      document.getElementById("topActions").style.display = "flex";
+
+      if (resp.status === 200) {
+        const meta = await resp.json();
+        dashboardData = JSON.parse(b64DecodeUnicode(meta.content));
+        renderAll();
+      } else {
+        document.getElementById("view-products").innerHTML =
+          `<div class="empty-box">İlk Web Dashboard verisi hazırlanıyor. Yukarıdan <b>🚀 Tümünü Şimdi Tara</b> butonuna basın.</div>`;
+      }
+      checkRunningWorkflows();
+      return true;
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      ["products", "sweepstakes", "gplay", "appstore"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("active", t === tab);
+        document.getElementById(`view-${t}`).style.display = (t === tab) ? "block" : "none";
+      });
+    }
+
+    function renderAll() {
+      if (!dashboardData) return;
+      document.getElementById("lastUpdatedTxt").textContent =
+        `Son Güncelleme: ${dashboardData.updated_at_tr || "-"} • Samsun & Türkiye Geneli Aktif`;
+
+      const prods = dashboardData.tracked_products || [];
+      const sweeps = dashboardData.sweepstakes || [];
+      const gplay = dashboardData.google_play_apps || [];
+      const appstore = dashboardData.app_store_apps || [];
+      const others = dashboardData.other_freebies || [];
+
+      document.getElementById("cntProducts").textContent = prods.length;
+      document.getElementById("cntSweeps").textContent = sweeps.length;
+      document.getElementById("cntGplay").textContent = gplay.length;
+      document.getElementById("cntAppstore").textContent = appstore.length + others.length;
+
+      // 1. ÜRÜN FİYAT TAKİBİ
+      const pRoot = document.getElementById("view-products");
+      if (!prods.length) {
+        pRoot.innerHTML = `<div class="empty-box">Henüz takip edilen ürün yok. Yukarıdaki formdan ürün linki veya adı ve beden/ölçü girerek anında başlatabilirsiniz.</div>`;
+      } else {
+        pRoot.innerHTML = `<div class="cards-grid">` + prods.map(p => {
+          const low = p.last_lowest_price_try;
+          const med = p.last_median_price_try;
+          const belowPct = (low && med && med > low) ? Math.round(((med - low) / med) * 1000) / 10 : 0;
+          const qEnc = encodeURIComponent((p.query + " " + (p.variant_note || "")).trim());
+          const offers = (p.offers || []).slice(0, 6);
+          return `
+            <div class="item-card">
+              <div>
+                <div class="meta-row" style="margin-bottom:6px;">
+                  <span class="badge badge-blue">${esc(p.product_id)}</span>
+                  ${p.variant_note ? `<span class="badge badge-purple">📏 ${esc(p.variant_note)}</span>` : `<span class="badge badge-amber">📏 Beden belirtilmedi</span>`}
+                  ${belowPct >= 8 ? `<span class="badge badge-green">🔥 Piyasanın %${belowPct} Altında!</span>` : ""}
+                </div>
+                <h3>${esc(p.name)}</h3>
+                <div class="price-box" style="margin-top:10px;">
+                  <div>
+                    <div style="font-size:0.75rem;color:var(--muted);">En Uygun Net Fiyat (${esc(p.last_lowest_store || "-")})</div>
+                    <div class="price-big">${low ? fmtTL(low) : "Taranıyor..."}</div>
+                  </div>
+                  <div style="text-align:right;">
+                    <div style="font-size:0.75rem;color:var(--muted);">Piyasa Medyanı (${p.offer_count || 0} teklif)</div>
+                    <div style="font-weight:700;">${med ? fmtTL(med) : "-"}</div>
+                  </div>
+                </div>
+                ${offers.length ? `<div class="offers-list" style="margin-top:10px;">` + offers.map((o, i) => `
+                  <div class="offer-row">
+                    <div>
+                      <b>${i + 1}. ${esc(o.store)}</b> ${o.seller ? `<span style="color:var(--muted);font-size:0.76rem;">(${esc(o.seller)})</span>` : ""}
+                      ${p.variant_note ? (o.variant_match === "matched" ? ` <span class="badge badge-green">✅ Eşleşti</span>` : "") : ""}
+                      ${o.coupon_note ? `<div style="font-size:0.74rem;color:#fbbf24;">${esc(o.coupon_note)}</div>` : ""}
+                    </div>
+                    <div style="text-align:right;white-space:nowrap;">
+                      ${o.list_price_try && o.list_price_try > o.price_try ? `<span class="strike">${fmtTL(o.list_price_try)}</span>` : ""}
+                      <a href="${esc(o.url)}" target="_blank" class="btn btn-sm btn-green">${fmtTL(o.price_try)} ↗</a>
+                    </div>
+                  </div>
+                `).join("") + `</div>` : ""}
+              </div>
+              <div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+                  <a class="btn btn-sm" target="_blank" href="https://www.trendyol.com/sr?q=${qEnc}">🟠 Trendyol</a>
+                  <a class="btn btn-sm" target="_blank" href="https://www.hepsiburada.com/ara?q=${qEnc}">🟠 Hepsiburada</a>
+                  <a class="btn btn-sm" target="_blank" href="https://www.amazon.com.tr/s?k=${qEnc}">📦 Amazon TR</a>
+                </div>
+                <div style="display:flex;gap:8px;">
+                  <button class="btn-sm" style="flex:1;" onclick="promptVariant('${esc(p.product_id)}', '${esc(p.variant_note || "")}')">📏 Beden/Ölçü Güncelle</button>
+                  <button class="btn-sm btn-red" onclick="deleteProduct('${esc(p.product_id)}')">🗑️ Sil</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("") + `</div>`;
+      }
+
+      // 2. GÜNCEL ÇEKİLİŞLER
+      const sRoot = document.getElementById("view-sweepstakes");
+      sRoot.innerHTML = !sweeps.length
+        ? `<div class="empty-box">Şu an süresi devam eden çekiliş bulunmuyor.</div>`
+        : `<div class="cards-grid">` + sweeps.map(c => `
+            <div class="item-card">
+              <div>
+                <div class="meta-row" style="margin-bottom:6px;">
+                  <span class="badge badge-blue">${c.analytics?.priority_score || 50} Puan</span>
+                  ${c.legal?.mpi_verified ? `<span class="badge badge-green">🏛️ MPİ İzinli</span>` : `<span class="badge badge-purple">📱 Kampanya</span>`}
+                  <span class="badge badge-amber">${(c.requirements?.estimated_cost_try || 0) <= 0 ? "Ücretsiz" : fmtTL(c.requirements.estimated_cost_try)}</span>
+                </div>
+                <h3>${esc(c.title)}</h3>
+                <p style="font-size:0.83rem;color:var(--muted);margin-top:6px;">
+                  🎁 Ödül: <b>${fmtTL(c.top_prize_value_try)}</b> • 🎲 Şans: ${esc(c.analytics?.estimated_odds_label || "-")}
+                </p>
+                <p style="font-size:0.8rem;color:var(--muted);margin-top:4px;">
+                  ⏰ Son Katılım: <b>${c.deadline_at ? new Date(c.deadline_at).toLocaleString("tr-TR") : "Belirtilmemiş"}</b>
+                </p>
+              </div>
+              <a class="btn btn-primary" target="_blank" href="${esc(c.entry_url)}">Kampanya Sayfasını Aç ↗</a>
+            </div>
+          `).join("") + `</div>`;
+
+      // 3. GOOGLE PLAY
+      const gRoot = document.getElementById("view-gplay");
+      gRoot.innerHTML = !gplay.length
+        ? `<div class="empty-box">Şu an Google Play'de ücretsize düşen kayıtlı uygulama yok.</div>`
+        : `<div class="cards-grid">` + gplay.map(a => `
+            <div class="item-card">
+              <div>
+                <span class="badge badge-green" style="margin-bottom:6px;">🤖 Google Play • 0 ₺</span>
+                <h3>${esc(a.title)}</h3>
+                <p style="font-size:0.86rem;color:#cbd5e1;margin-top:8px;">${esc(a.purpose)}</p>
+              </div>
+              <a class="btn btn-green" target="_blank" href="${esc(a.url)}">Google Play'de Aç ↗</a>
+            </div>
+          `).join("") + `</div>`;
+
+      // 4. APP STORE & OYUNLAR
+      const aRoot = document.getElementById("view-appstore");
+      const combinedApps = [
+        ...appstore.map(x => Object.assign({}, x, { tag: "🍎 App Store • Ücretsiz" })),
+        ...others.map(x => Object.assign({}, x, { tag: `🎁 ${x.organizer || "Ücretsiz Hediye"}` }))
+      ];
+      aRoot.innerHTML = !combinedApps.length
+        ? `<div class="empty-box">Şu an App Store veya ücretsiz oyun kaydı yok.</div>`
+        : `<div class="cards-grid">` + combinedApps.map(a => `
+            <div class="item-card">
+              <div>
+                <span class="badge badge-purple" style="margin-bottom:6px;">${esc(a.tag)}</span>
+                <h3>${esc(a.title)}</h3>
+                <p style="font-size:0.86rem;color:#cbd5e1;margin-top:8px;">${esc(a.purpose)}</p>
+              </div>
+              <a class="btn btn-primary" target="_blank" href="${esc(a.url)}">Mağaza / Hediye Sayfası ↗</a>
+            </div>
+          `).join("") + `</div>`;
+    }
+
+    async function triggerInstant(workflowFile, inputs, statusMsg) {
+      const banner = document.getElementById("liveBanner");
+      document.getElementById("liveBannerText").textContent = statusMsg || "Anlık işlem tetiklendi...";
+      banner.style.display = "flex";
+
+      const resp = await ghFetch(`actions/workflows/${workflowFile}/dispatches`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ref: "main", inputs: inputs || {} })
+      });
+
+      if (resp.status === 204) {
+        startWorkflowWatcher();
+      } else {
+        const txt = await resp.text();
+        alert("Tetikleme hatası (" + resp.status + "): Anahtarınızda Actions (Read & Write) izni olduğundan emin olun.\n" + txt);
+        banner.style.display = "none";
+      }
+    }
+
+    function submitInstantTrack() {
+      const prod = document.getElementById("inpProduct").value.trim();
+      const variant = document.getElementById("inpVariant").value.trim();
+      const target = document.getElementById("inpTarget").value.trim();
+      if (!prod) { alert("Lütfen ürün linki veya ürün adı girin."); return; }
+      document.getElementById("inpProduct").value = "";
+      document.getElementById("inpVariant").value = "";
+      document.getElementById("inpTarget").value = "";
+      triggerInstant("telegram_dinle.yml", {
+        action: "track",
+        track_input: prod,
+        variant_note: variant,
+        target_price: target
+      }, `"${prod.slice(0, 35)}..." tüm 13 kaynaktan anlık taranıyor (~20 sn)...`);
+    }
+
+    function promptVariant(pid, currentVal) {
+      const val = prompt("İstediğiniz beden, ayakkabı numarası, renk veya ölçüyü yazın (Örn: 39 numara, M beden, 256 GB):", currentVal || "");
+      if (val === null || !val.trim()) return;
+      triggerInstant("telegram_dinle.yml", {
+        action: "set_variant",
+        product_id: pid,
+        variant_note: val.trim()
+      }, `${pid} için "${val.trim()}" kaydedilip yeniden taranıyor...`);
+    }
+
+    function deleteProduct(pid) {
+      if (!confirm(pid + " ürününü takipten çıkarmak istiyor musunuz?")) return;
+      triggerInstant("telegram_dinle.yml", {
+        action: "delete_track",
+        product_id: pid
+      }, `${pid} takipten çıkarılıyor...`);
+    }
+
+    function startWorkflowWatcher() {
+      if (pollTimer) clearInterval(pollTimer);
+      let ticks = 0;
+      pollTimer = setInterval(async () => {
+        ticks++;
+        const running = await checkRunningWorkflows();
+        if (!running && ticks >= 3) {
+          clearInterval(pollTimer);
+          pollTimer = null;
+          document.getElementById("liveBanner").style.display = "none";
+          await loadDashboardData();
+        }
+        if (ticks > 35) {
+          clearInterval(pollTimer);
+          pollTimer = null;
+        }
+      }, 3500);
+    }
+
+    async function checkRunningWorkflows() {
+      const resp = await ghFetch(`actions/runs?per_page=3&t=${Date.now()}`);
+      if (resp.status !== 200) return false;
+      const data = await resp.json();
+      const active = (data.workflow_runs || []).find(r => r.status === "in_progress" || r.status === "queued");
+      const banner = document.getElementById("liveBanner");
+      if (active) {
+        banner.style.display = "flex";
+        document.getElementById("liveBannerText").textContent =
+          `⚡ Bulutta çalışıyor: ${active.name} (${active.status === "queued" ? "Sırada" : "Taranıyor..."})`;
+        return true;
+      }
+      return false;
+    }
+
+    loadDashboardData();
+  </script>
+</body>
+</html>
