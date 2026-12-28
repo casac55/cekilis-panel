@@ -635,12 +635,32 @@
     }
     .paste-btn:hover { background: var(--mint); color: #032215; }
 
-    /* HAZIR BEDEN / ÖLÇÜ ÇİPLERİ */
-    .chips-group-label {
-      font-size: 0.72rem;
+    /* HAZIR BEDEN / ÖLÇÜ KATEGORİ SEKMELERİ VE ÇİPLERİ */
+    .chip-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 10px 0;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .chip-tab {
+      background: transparent;
+      border: none;
       color: var(--text-muted);
-      margin: 8px 0 6px 0;
-      font-weight: 600;
+      padding: 7px 4px;
+      border-radius: 9px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .chip-tab.active {
+      background: var(--surface-2);
+      color: var(--mint-bright);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.35);
     }
     .chips-wrap {
       display: flex;
@@ -663,6 +683,16 @@
       background: var(--mint-dim);
       border-color: var(--mint);
       color: var(--mint-bright);
+    }
+    .verify-note {
+      margin-top: 10px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.07);
+      border: 1px solid rgba(245, 158, 11, 0.2);
+      color: var(--text-sec);
+      font-size: 0.74rem;
+      line-height: 1.4;
     }
 
     .btn-submit-mint {
@@ -762,6 +792,10 @@
         <input type="password" id="ghTokenInput" class="field-input mono" placeholder="github_pat_... veya ghp_..." />
         <button class="paste-btn" onclick="pasteInto('ghTokenInput')">📋 Yapıştır</button>
       </div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:0.8rem;color:var(--text-sec);margin-bottom:12px;cursor:pointer;">
+        <input type="checkbox" id="sessionOnlyChk" style="width:16px;height:16px;accent-color:var(--mint);" />
+        <span>Yalnızca bu oturumda tut (tarayıcı kapatılınca anahtarı otomatik sil — ortak bilgisayarlar için önerilir)</span>
+      </label>
       <button class="btn-submit-mint" onclick="saveTokenAndConnect()">Bağlan &amp; SuperApp'i Aç</button>
       <p id="authErr" style="color:var(--danger);font-size:0.82rem;margin-top:10px;display:none;"></p>
     </div>
@@ -837,31 +871,62 @@
         <span>📏 Beden / Ölçü / Kapasite / Ek Talep</span>
         <button class="mini-btn" style="padding:2px 8px;font-size:0.7rem;" onclick="setVariantVal('')">Temizle</button>
       </div>
-      <input type="text" id="inpVariant" class="field-input" placeholder="Aşağıdan seçin veya yazın (Örn: 39 numara, Siyah)" style="margin-bottom:6px;" />
+      <input type="text" id="inpVariant" class="field-input" placeholder="Kategori seçip dokunun veya serbest yazın (Örn: 39 numara, Gri)" style="margin-bottom:6px;" />
 
-      <div class="chips-group-label">Ayakkabı Numarası (Tek Dokunuş)</div>
-      <div class="chips-wrap" id="shoeChips">
-        <button type="button" class="size-chip" onclick="toggleChip('36 numara')">36</button>
-        <button type="button" class="size-chip" onclick="toggleChip('37 numara')">37</button>
-        <button type="button" class="size-chip" onclick="toggleChip('38 numara')">38</button>
-        <button type="button" class="size-chip" onclick="toggleChip('39 numara')">39</button>
-        <button type="button" class="size-chip" onclick="toggleChip('40 numara')">40</button>
-        <button type="button" class="size-chip" onclick="toggleChip('41 numara')">41</button>
-        <button type="button" class="size-chip" onclick="toggleChip('42 numara')">42</button>
-        <button type="button" class="size-chip" onclick="toggleChip('43 numara')">43</button>
+      <div class="chip-tabs">
+        <button type="button" class="chip-tab active" id="ctab-shoe" onclick="switchChipCat('shoe')">👟 Ayakkabı</button>
+        <button type="button" class="chip-tab" id="ctab-cloth" onclick="switchChipCat('cloth')">👕 Giyim</button>
+        <button type="button" class="chip-tab" id="ctab-tech" onclick="switchChipCat('tech')">💾 Kapasite</button>
+        <button type="button" class="chip-tab" id="ctab-color" onclick="switchChipCat('color')">🎨 Renk</button>
       </div>
 
-      <div class="chips-group-label">Giyim Bedeni &amp; Depolama / Renk</div>
-      <div class="chips-wrap">
-        <button type="button" class="size-chip" onclick="toggleChip('S beden')">S</button>
-        <button type="button" class="size-chip" onclick="toggleChip('M beden')">M</button>
-        <button type="button" class="size-chip" onclick="toggleChip('L beden')">L</button>
-        <button type="button" class="size-chip" onclick="toggleChip('XL beden')">XL</button>
-        <button type="button" class="size-chip" onclick="toggleChip('128 GB')">128 GB</button>
-        <button type="button" class="size-chip" onclick="toggleChip('256 GB')">256 GB</button>
-        <button type="button" class="size-chip" onclick="toggleChip('512 GB')">512 GB</button>
-        <button type="button" class="size-chip" onclick="toggleChip('Siyah')">Siyah</button>
-        <button type="button" class="size-chip" onclick="toggleChip('Beyaz')">Beyaz</button>
+      <div class="chips-wrap" id="cpanel-shoe">
+        <button type="button" class="size-chip" onclick="toggleChip('35 numara','shoe')">35</button>
+        <button type="button" class="size-chip" onclick="toggleChip('36 numara','shoe')">36</button>
+        <button type="button" class="size-chip" onclick="toggleChip('36.5 numara','shoe')">36.5</button>
+        <button type="button" class="size-chip" onclick="toggleChip('37 numara','shoe')">37</button>
+        <button type="button" class="size-chip" onclick="toggleChip('37.5 numara','shoe')">37.5</button>
+        <button type="button" class="size-chip" onclick="toggleChip('38 numara','shoe')">38</button>
+        <button type="button" class="size-chip" onclick="toggleChip('38.5 numara','shoe')">38.5</button>
+        <button type="button" class="size-chip" onclick="toggleChip('39 numara','shoe')">39</button>
+        <button type="button" class="size-chip" onclick="toggleChip('40 numara','shoe')">40</button>
+        <button type="button" class="size-chip" onclick="toggleChip('40.5 numara','shoe')">40.5</button>
+        <button type="button" class="size-chip" onclick="toggleChip('41 numara','shoe')">41</button>
+        <button type="button" class="size-chip" onclick="toggleChip('42 numara','shoe')">42</button>
+        <button type="button" class="size-chip" onclick="toggleChip('42.5 numara','shoe')">42.5</button>
+        <button type="button" class="size-chip" onclick="toggleChip('43 numara','shoe')">43</button>
+        <button type="button" class="size-chip" onclick="toggleChip('44 numara','shoe')">44</button>
+        <button type="button" class="size-chip" onclick="toggleChip('45 numara','shoe')">45</button>
+        <button type="button" class="size-chip" onclick="toggleChip('46 numara','shoe')">46</button>
+      </div>
+
+      <div class="chips-wrap" id="cpanel-cloth" style="display:none;">
+        <button type="button" class="size-chip" onclick="toggleChip('XS beden','cloth')">XS</button>
+        <button type="button" class="size-chip" onclick="toggleChip('S beden','cloth')">S</button>
+        <button type="button" class="size-chip" onclick="toggleChip('M beden','cloth')">M</button>
+        <button type="button" class="size-chip" onclick="toggleChip('L beden','cloth')">L</button>
+        <button type="button" class="size-chip" onclick="toggleChip('XL beden','cloth')">XL</button>
+        <button type="button" class="size-chip" onclick="toggleChip('XXL beden','cloth')">XXL</button>
+        <button type="button" class="size-chip" onclick="toggleChip('3XL beden','cloth')">3XL</button>
+      </div>
+
+      <div class="chips-wrap" id="cpanel-tech" style="display:none;">
+        <button type="button" class="size-chip" onclick="toggleChip('64 GB','tech')">64 GB</button>
+        <button type="button" class="size-chip" onclick="toggleChip('128 GB','tech')">128 GB</button>
+        <button type="button" class="size-chip" onclick="toggleChip('256 GB','tech')">256 GB</button>
+        <button type="button" class="size-chip" onclick="toggleChip('512 GB','tech')">512 GB</button>
+        <button type="button" class="size-chip" onclick="toggleChip('1 TB','tech')">1 TB</button>
+        <button type="button" class="size-chip" onclick="toggleChip('16 GB RAM','ram')">16 GB RAM</button>
+        <button type="button" class="size-chip" onclick="toggleChip('32 GB RAM','ram')">32 GB RAM</button>
+      </div>
+
+      <div class="chips-wrap" id="cpanel-color" style="display:none;">
+        <button type="button" class="size-chip" onclick="toggleChip('Siyah','color')">Siyah</button>
+        <button type="button" class="size-chip" onclick="toggleChip('Beyaz','color')">Beyaz</button>
+        <button type="button" class="size-chip" onclick="toggleChip('Gri','color')">Gri</button>
+        <button type="button" class="size-chip" onclick="toggleChip('Lacivert','color')">Lacivert</button>
+        <button type="button" class="size-chip" onclick="toggleChip('Bej','color')">Bej</button>
+        <button type="button" class="size-chip" onclick="toggleChip('Kahverengi','color')">Kahverengi</button>
       </div>
 
       <div id="targetPriceWrap" style="margin-top:12px;">
@@ -898,19 +963,22 @@
     </div>
   </div>
 
-  <!-- 3) CİHAZ / CHROME / TELEFON EŞLEŞTİRME SHEET -->
+  <!-- 3) CİHAZ / CHROME / TELEFON EŞLEŞTİRME SHEET (GÜVENLİK UYARILI) -->
   <div class="backdrop" id="shareBackdrop" onclick="if(event.target===this)closeSheets()">
     <div class="sheet">
       <div class="sheet-handle"></div>
       <div class="sheet-header">
-        <h3>📲 Başka Tarayıcıya veya Telefona Bağla</h3>
+        <h3>📲 Başka Cihaza Güvenli Bağlantı</h3>
         <button class="mini-btn" onclick="closeSheets()">✖ Kapat</button>
       </div>
-      <p style="font-size:0.84rem;color:var(--text-sec);margin-bottom:14px;">
-        Bu tek tık giriş linkini kopyalayıp <b>Chrome adres çubuğuna yapıştırın</b> veya telefonunuzda açıp <b>"Ana Ekrana Ekle"</b> deyin. Açıldığı anda anahtar cihazınıza kaydedilir ve adres çubuğundan silinir.
-      </p>
-      <div class="input-group">
-        <input type="text" id="magicLinkInput" class="field-input mono" readonly onclick="this.select()" style="font-size:0.78rem;" />
+      <div class="verify-note" style="margin-top:0;margin-bottom:14px;border-color:rgba(244,63,94,0.35);background:rgba(244,63,94,0.08);color:#fecdd3;">
+        ⚠️ <b>Güvenlik Uyarısı:</b> Tek tık giriş bağlantısı erişim anahtarınızı içerir. Bu bağlantıyı <b>üçüncü kişilerle asla paylaşmayın</b>; kendi cihazınızda açtıktan sonra mesaj/pano geçmişinizden silin. En güvenli yöntem her cihaz için ayrı süreli Fine-Grained Token oluşturmaktır.
+      </div>
+      <div id="magicRevealWrap">
+        <button class="cta-link" style="margin:0;" onclick="revealMagicLink()">🔓 Uyarıyı Okudum, Tek Tık Giriş Linkini Göster</button>
+      </div>
+      <div class="input-group" id="magicInputWrap" style="display:none;margin-top:10px;">
+        <input type="password" id="magicLinkInput" class="field-input mono" readonly style="font-size:0.78rem;" />
         <button class="paste-btn" onclick="copyMagicLink()">📋 Kopyala</button>
       </div>
     </div>
@@ -942,9 +1010,12 @@
       setTimeout(() => el.classList.remove("show"), 2800);
     }
 
-    function getToken() { return (localStorage.getItem(STORAGE_KEY) || "").trim(); }
+    function getToken() {
+      return (sessionStorage.getItem(STORAGE_KEY) || localStorage.getItem(STORAGE_KEY) || "").trim();
+    }
 
     function logoutToken() {
+      sessionStorage.removeItem(STORAGE_KEY);
       localStorage.removeItem(STORAGE_KEY);
       location.reload();
     }
@@ -968,17 +1039,31 @@
       syncChipHighlights();
     }
 
-    function toggleChip(val) {
+    function switchChipCat(cat) {
+      ["shoe", "cloth", "tech", "color"].forEach(c => {
+        document.getElementById(`ctab-${c}`).classList.toggle("active", c === cat);
+        document.getElementById(`cpanel-${c}`).style.display = (c === cat) ? "flex" : "none";
+      });
+    }
+
+    function toggleChip(val, group = "") {
       const inp = document.getElementById("inpVariant");
       const parts = inp.value.split(",").map(s => s.trim()).filter(Boolean);
       const idx = parts.findIndex(p => p.toLowerCase() === val.toLowerCase());
       if (idx >= 0) {
         parts.splice(idx, 1);
       } else {
-        // Yeni ayakkabı numarası seçildiyse önceki numarayı değiştir
-        if (val.endsWith("numara")) {
+        // Aynı gruptaki önceki seçimi değiştir (iki ayakkabı numarası veya iki kapasite üst üste binmesin)
+        const groupMatchers = {
+          shoe: s => s.toLowerCase().endsWith("numara"),
+          cloth: s => s.toLowerCase().endsWith("beden"),
+          tech: s => /\b(?:gb|tb)\b/i.test(s) && !/ram/i.test(s),
+          ram: s => /ram/i.test(s),
+        };
+        const matcher = groupMatchers[group];
+        if (matcher) {
           for (let i = parts.length - 1; i >= 0; i--) {
-            if (parts[i].endsWith("numara")) parts.splice(i, 1);
+            if (matcher(parts[i])) parts.splice(i, 1);
           }
         }
         parts.push(val);
@@ -1015,6 +1100,10 @@
         document.getElementById("sheetSubmitBtn").textContent = "⚡ Hemen Takibe Al & Tüm Mağazaları Tara";
       }
       syncChipHighlights();
+      const hint = (prodName + " " + currentVariant).toLowerCase();
+      if (/\b(?:gb|tb|ram|iphone|macbook|ssd|telefon|ipad)\b/.test(hint)) switchChipCat("tech");
+      else if (/\b(?:beden|mont|tişört|ceket|pantolon|kazak|gömlek)\b/.test(hint)) switchChipCat("cloth");
+      else switchChipCat("shoe");
     }
 
     function openActionsSheet() {
@@ -1025,7 +1114,14 @@
       const t = getToken();
       if (!t) return;
       document.getElementById("magicLinkInput").value = `${location.origin}${location.pathname}#token=${encodeURIComponent(t)}`;
+      document.getElementById("magicRevealWrap").style.display = "block";
+      document.getElementById("magicInputWrap").style.display = "none";
       document.getElementById("shareBackdrop").classList.add("open");
+    }
+
+    function revealMagicLink() {
+      document.getElementById("magicRevealWrap").style.display = "none";
+      document.getElementById("magicInputWrap").style.display = "flex";
     }
 
     function closeSheets() {
@@ -1033,10 +1129,9 @@
     }
 
     async function copyMagicLink() {
-      const inp = document.getElementById("magicLinkInput");
-      inp.select();
-      try { await navigator.clipboard.writeText(inp.value); } catch (e) { document.execCommand("copy"); }
-      showToast("✅ Tek tık bağlantı linki kopyalandı!");
+      const val = document.getElementById("magicLinkInput").value;
+      try { await navigator.clipboard.writeText(val); } catch (e) {}
+      showToast("✅ Bağlantı kopyalandı — kullandıktan sonra panodan silin");
     }
 
     async function ghFetch(path, options = {}) {
@@ -1051,9 +1146,16 @@
 
     async function saveTokenAndConnect() {
       const val = document.getElementById("ghTokenInput").value.trim();
+      const sessionOnly = document.getElementById("sessionOnlyChk")?.checked;
       const errEl = document.getElementById("authErr");
       if (!val) return;
-      localStorage.setItem(STORAGE_KEY, val);
+      if (sessionOnly) {
+        localStorage.removeItem(STORAGE_KEY);
+        sessionStorage.setItem(STORAGE_KEY, val);
+      } else {
+        sessionStorage.removeItem(STORAGE_KEY);
+        localStorage.setItem(STORAGE_KEY, val);
+      }
       errEl.style.display = "none";
       const ok = await loadDashboardData();
       if (!ok) {
@@ -1244,6 +1346,7 @@
                   <div class="seller-row">
                     <div style="min-width:0;">
                       <div class="seller-name">${i === 0 ? "🥇 " : (i === 1 ? "🥈 " : (i === 2 ? "🥉 " : `${i+1}. `))}${esc(o.store)} <span class="seller-sub">${o.seller ? `• ${esc(o.seller)}` : ""}</span>
+                        <span class="pill pill-zinc" style="padding:1px 6px;font-size:0.66rem;">${o.is_direct_marketplace ? "Doğrudan Mağaza" : "Köprü Kaynak"}</span>
                         ${p.variant_note && o.variant_match === "matched" ? `<span class="pill pill-mint" style="padding:1px 6px;font-size:0.68rem;">✅ Eşleşti</span>` : ""}
                       </div>
                       ${o.coupon_note ? `<div class="seller-coupon">${esc(o.coupon_note)}</div>` : ""}
@@ -1258,6 +1361,10 @@
                     ${isExp ? "▲ Satıcı Listesini Daralt" : `▾ Diğer ${allOffers.length - 3} Satıcı Teklifini Gör (Toplam ${allOffers.length})`}
                   </button>
                 ` : "") + `</div>` : ""}
+
+                <div class="verify-note">
+                  ℹ️ <b>Doğrulama Notu:</b> Satın almadan önce mağaza sayfasında <b>model kodunu</b>, satıcı puanını ve istediğiniz özelliğin (${esc(p.variant_note || "beden/renk")}) sepetteki son stok/fiyatını kontrol edin.
+                </div>
 
                 <div class="card-actions">
                   <div class="store-shortcuts">
