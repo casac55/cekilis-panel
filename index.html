@@ -482,27 +482,19 @@
     .cta-link:hover { background: var(--mint); border-color: var(--mint); color: #042f1e; }
 
     /* SABİT ALT SUPERAPP NAVİGASYON BARI + YÜZEN (+) FAB */
-    .bottom-dock-wrap {
+    .bottom-dock {
       position: fixed;
       bottom: 14px;
-      left: 0;
-      right: 0;
+      left: 50%;
+      transform: translateX(-50%);
       z-index: 50;
-      display: flex;
-      justify-content: center;
-      padding: 0 12px;
-      pointer-events: none;
-    }
-
-    .bottom-dock {
-      pointer-events: auto;
-      width: 100%;
+      width: calc(100% - 24px);
       max-width: 540px;
-      background: rgba(17, 17, 21, 0.88);
+      background: rgba(17, 17, 21, 0.92);
       backdrop-filter: blur(22px);
       -webkit-backdrop-filter: blur(22px);
       border: 1px solid var(--border-strong);
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
       border-radius: 24px;
       padding: 7px 10px;
       display: grid;
@@ -801,27 +793,25 @@
   </div>
 
   <!-- ALT SABİT SUPERAPP NAVİGASYON BARI + (+) FAB -->
-  <div class="bottom-dock-wrap" id="bottomDock" style="display:none;">
-    <nav class="bottom-dock">
-      <button class="nav-item active" id="nav-products" onclick="switchTab('products')">
-        <span class="nav-ic">💰</span>
-        <span>Fiyatlar (<span id="cntProducts" class="mono">0</span>)</span>
-      </button>
-      <button class="nav-item" id="nav-sweepstakes" onclick="switchTab('sweepstakes')">
-        <span class="nav-ic">🎯</span>
-        <span>Çekiliş (<span id="cntSweeps" class="mono">0</span>)</span>
-      </button>
-      <button class="fab-add" onclick="openTrackSheet()" title="Yeni Ürün Fiyat Takibi Ekle">+</button>
-      <button class="nav-item" id="nav-gplay" onclick="switchTab('gplay')">
-        <span class="nav-ic">🤖</span>
-        <span>Play (<span id="cntGplay" class="mono">0</span>)</span>
-      </button>
-      <button class="nav-item" id="nav-appstore" onclick="switchTab('appstore')">
-        <span class="nav-ic">🍎</span>
-        <span>App/Oyun (<span id="cntAppstore" class="mono">0</span>)</span>
-      </button>
-    </nav>
-  </div>
+  <nav class="bottom-dock" id="bottomDock" style="display:none;">
+    <button class="nav-item active" id="nav-products" onclick="switchTab('products')">
+      <span class="nav-ic">💰</span>
+      <span>Fiyatlar (<span id="cntProducts" class="mono">0</span>)</span>
+    </button>
+    <button class="nav-item" id="nav-sweepstakes" onclick="switchTab('sweepstakes')">
+      <span class="nav-ic">🎯</span>
+      <span>Çekiliş (<span id="cntSweeps" class="mono">0</span>)</span>
+    </button>
+    <button class="fab-add" onclick="openTrackSheet()" title="Yeni Ürün Fiyat Takibi Ekle">+</button>
+    <button class="nav-item" id="nav-gplay" onclick="switchTab('gplay')">
+      <span class="nav-ic">🤖</span>
+      <span>Play (<span id="cntGplay" class="mono">0</span>)</span>
+    </button>
+    <button class="nav-item" id="nav-appstore" onclick="switchTab('appstore')">
+      <span class="nav-ic">🍎</span>
+      <span>App/Oyun (<span id="cntAppstore" class="mono">0</span>)</span>
+    </button>
+  </nav>
 
   <!-- 1) HIZLI ÜRÜN EKLEME / BEDEN GÜNCELLEME BOTTOM SHEET -->
   <div class="backdrop" id="trackBackdrop" onclick="if(event.target===this)closeSheets()">
@@ -1110,7 +1100,7 @@
       document.getElementById("authCard").style.display = "none";
       document.getElementById("mainApp").style.display = "block";
       document.getElementById("topActions").style.display = "flex";
-      document.getElementById("bottomDock").style.display = "flex";
+      document.getElementById("bottomDock").style.display = "grid";
 
       if (resp.status === 200) {
         const meta = await resp.json();
