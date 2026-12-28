@@ -768,7 +768,7 @@
       </div>
       <div class="top-icons" id="topActions" style="display:none;">
         <button class="icon-btn mint" onclick="openActionsSheet()">⚡ Anlık Tetikle</button>
-        <button class="icon-btn" onclick="openShareSheet()" title="Başka tarayıcıya veya telefona aktar">📲 Cihaz Bağla</button>
+        <button class="icon-btn" onclick="openShareSheet()" title="Başka cihazda güvenli giriş">🔐 Cihazda Giriş</button>
       </div>
     </header>
 
@@ -963,27 +963,20 @@
     </div>
   </div>
 
-  <!-- 3) CİHAZ / CHROME / TELEFON EŞLEŞTİRME SHEET (GÜVENLİK UYARILI) -->
+  <!-- GÜVENLİ CİHAZ GİRİŞİ -->
   <div class="backdrop" id="shareBackdrop" onclick="if(event.target===this)closeSheets()">
     <div class="sheet">
       <div class="sheet-handle"></div>
       <div class="sheet-header">
-        <h3>📲 Başka Cihaza Güvenli Bağlantı</h3>
+        <h3>🔐 Başka Cihazda Güvenli Giriş</h3>
         <button class="mini-btn" onclick="closeSheets()">✖ Kapat</button>
       </div>
-      <div class="verify-note" style="margin-top:0;margin-bottom:14px;border-color:rgba(244,63,94,0.35);background:rgba(244,63,94,0.08);color:#fecdd3;">
-        ⚠️ <b>Güvenlik Uyarısı:</b> Tek tık giriş bağlantısı erişim anahtarınızı içerir. Bu bağlantıyı <b>üçüncü kişilerle asla paylaşmayın</b>; kendi cihazınızda açtıktan sonra mesaj/pano geçmişinizden silin. En güvenli yöntem her cihaz için ayrı süreli Fine-Grained Token oluşturmaktır.
+      <div class="verify-note" style="margin-top:0;margin-bottom:14px;">
+        Panel adresini diğer cihazda açın ve erişim anahtarını o cihazın giriş ekranına kendiniz yazın. Anahtarı URL'ye, mesaja veya paylaşılan panoya koymayın. Giriş ekranında oturumluk saklama seçeneğini kullanabilirsiniz.
       </div>
-      <div id="magicRevealWrap">
-        <button class="cta-link" style="margin:0;" onclick="revealMagicLink()">🔓 Uyarıyı Okudum, Tek Tık Giriş Linkini Göster</button>
-      </div>
-      <div class="input-group" id="magicInputWrap" style="display:none;margin-top:10px;">
-        <input type="password" id="magicLinkInput" class="field-input mono" readonly style="font-size:0.78rem;" />
-        <button class="paste-btn" onclick="copyMagicLink()">📋 Kopyala</button>
-      </div>
+      <p class="muted" style="margin:0;">https://casac55.github.io/cekilis-panel/</p>
     </div>
   </div>
-
   <script>
     const REPO = "casac55/turkiye-cekilis-bot";
     const STORAGE_KEY = "cihan_cekilis_gh_pat";
@@ -994,14 +987,11 @@
     let expandedCards = {};
     let pollTimer = null;
 
-    // URL #token=... ile açıldıysa otomatik kaydet ve URL'den anında sil
-    (function checkHashToken() {
-      if (location.hash.startsWith("#token=")) {
-        const t = decodeURIComponent(location.hash.slice(7)).trim();
-        if (t) localStorage.setItem(STORAGE_KEY, t);
-        history.replaceState(null, "", location.pathname + location.search);
-      }
-    })();
+    // Eski #token bağlantılarını kabul etme; URL'den temizle ve anahtarı saklama.
+    if (location.hash.startsWith("#token=")) {
+      history.replaceState(null, "", location.pathname + location.search);
+      window.addEventListener("DOMContentLoaded", () => showToast("Eski giriş bağlantısı güvenlik nedeniyle reddedildi. Anahtarı elle girin."), { once: true });
+    }
 
     function showToast(msg) {
       const el = document.getElementById("toast");
@@ -1111,27 +1101,11 @@
     }
 
     function openShareSheet() {
-      const t = getToken();
-      if (!t) return;
-      document.getElementById("magicLinkInput").value = `${location.origin}${location.pathname}#token=${encodeURIComponent(t)}`;
-      document.getElementById("magicRevealWrap").style.display = "block";
-      document.getElementById("magicInputWrap").style.display = "none";
       document.getElementById("shareBackdrop").classList.add("open");
-    }
-
-    function revealMagicLink() {
-      document.getElementById("magicRevealWrap").style.display = "none";
-      document.getElementById("magicInputWrap").style.display = "flex";
     }
 
     function closeSheets() {
       document.querySelectorAll(".backdrop").forEach(b => b.classList.remove("open"));
-    }
-
-    async function copyMagicLink() {
-      const val = document.getElementById("magicLinkInput").value;
-      try { await navigator.clipboard.writeText(val); } catch (e) {}
-      showToast("✅ Bağlantı kopyalandı — kullandıktan sonra panodan silin");
     }
 
     async function ghFetch(path, options = {}) {
