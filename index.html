@@ -291,12 +291,17 @@
     .section-head h2 { font-size: 1.12rem; font-weight: 800; }
     .section-head span { font-size: 0.78rem; color: var(--text-muted); }
 
-    /* KART LİSTESİ (MASAÜSTÜNDE ÇOKLU SÜTUN IZGARA, MOBİLDE TEK SÜTUN) */
+    /* KART LİSTESİ (MASAÜSTÜNDE EŞİT YÜKSEKLİKLİ 3 SÜTUN IZGARA, TABLETTE 2, MOBİLDE 1) */
     .feed-list {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 14px;
-      align-items: start;
+      align-items: stretch;
+    }
+    @media (max-width: 1023px) {
+      .feed-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
     @media (max-width: 767px) {
       .feed-list {
@@ -309,9 +314,17 @@
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       padding: 18px;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-width: 0;
       transition: border-color 0.16s ease;
     }
     .card:hover { border-color: var(--border-strong); }
+    .card > .cta-link:last-child,
+    .card > .card-actions:last-child {
+      margin-top: auto;
+    }
 
     .pill-row {
       display: flex;
@@ -501,10 +514,21 @@
       padding: 16px;
       display: flex;
       flex-direction: column;
+      height: 100%;
+      min-width: 0;
       gap: 12px;
       transition: border-color 0.16s ease, transform 0.16s ease;
     }
     .store-card:hover { border-color: var(--mint-border); transform: translateY(-1px); }
+    .store-card > p {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .store-card .cta-link {
+      margin-top: auto !important;
+    }
     .store-head {
       display: flex;
       gap: 14px;
@@ -548,6 +572,10 @@
       font-weight: 700;
       color: var(--text);
       line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
     .store-dev {
       font-size: 0.78rem;
