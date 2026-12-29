@@ -1320,7 +1320,7 @@
                   <div class="seller-row">
                     <div style="min-width:0;">
                       <div class="seller-name">${i === 0 ? "🥇 " : (i === 1 ? "🥈 " : (i === 2 ? "🥉 " : `${i+1}. `))}${esc(o.store)} <span class="seller-sub">${o.seller ? `• ${esc(o.seller)}` : ""}</span>
-                        <span class="pill pill-zinc" style="padding:1px 6px;font-size:0.66rem;">${o.is_direct_marketplace ? "Doğrudan Mağaza" : "Köprü Kaynak"}</span>
+                        <span class="pill pill-zinc" style="padding:1px 6px;font-size:0.66rem;">${o.store_verified ? "✅ Mağazada Doğrulandı" : (o.is_direct_marketplace ? "Doğrudan Mağaza" : "⚠️ Köprü (Beden/Renk Kontrol Et)")}</span>
                         ${p.variant_note && o.variant_match === "matched" ? `<span class="pill pill-mint" style="padding:1px 6px;font-size:0.68rem;">✅ Eşleşti</span>` : ""}
                       </div>
                       ${o.coupon_note ? `<div class="seller-coupon">${esc(o.coupon_note)}</div>` : ""}
