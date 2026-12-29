@@ -58,9 +58,9 @@
     }
 
     .app-shell {
-      max-width: 760px;
+      max-width: 1160px;
       margin: 0 auto;
-      padding: 0 16px;
+      padding: 0 20px;
     }
 
     /* ÜST CAM BAR */
@@ -72,8 +72,8 @@
       -webkit-backdrop-filter: blur(18px);
       background: rgba(9, 9, 11, 0.78);
       border-bottom: 1px solid var(--border);
-      margin: 0 -16px 18px -16px;
-      padding: 14px 18px;
+      margin: 0 -20px 20px -20px;
+      padding: 14px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -187,20 +187,26 @@
     }
 
     .spotlight-track {
-      display: flex;
-      gap: 12px;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      padding-bottom: 6px;
-      margin-bottom: 20px;
-      scrollbar-width: none;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
     }
-    .spotlight-track::-webkit-scrollbar { display: none; }
+    @media (max-width: 767px) {
+      .spotlight-track {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        padding-bottom: 6px;
+        scrollbar-width: none;
+      }
+      .spotlight-track::-webkit-scrollbar { display: none; }
+      .spot-card { min-width: 240px; flex: 0 0 80%; }
+    }
 
     .spot-card {
       scroll-snap-align: start;
-      min-width: 248px;
-      flex: 1;
+      min-width: 0;
       background: linear-gradient(160deg, var(--surface-2) 0%, var(--surface-1) 100%);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
@@ -285,11 +291,17 @@
     .section-head h2 { font-size: 1.12rem; font-weight: 800; }
     .section-head span { font-size: 0.78rem; color: var(--text-muted); }
 
-    /* KART LİSTESİ (TEK SÜTUN AKICI SUPERAPP FEED) */
+    /* KART LİSTESİ (MASAÜSTÜNDE ÇOKLU SÜTUN IZGARA, MOBİLDE TEK SÜTUN) */
     .feed-list {
-      display: flex;
-      flex-direction: column;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
       gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 767px) {
+      .feed-list {
+        grid-template-columns: 1fr;
+      }
     }
 
     .card {
@@ -577,8 +589,8 @@
       left: 50%;
       transform: translateX(-50%);
       z-index: 50;
-      width: calc(100% - 24px);
-      max-width: 540px;
+      width: calc(100% - 20px);
+      max-width: 680px;
       background: rgba(17, 17, 21, 0.92);
       backdrop-filter: blur(22px);
       -webkit-backdrop-filter: blur(22px);
@@ -587,7 +599,7 @@
       border-radius: 24px;
       padding: 7px 10px;
       display: grid;
-      grid-template-columns: 1fr 1fr auto 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) auto repeat(3, minmax(0, 1fr));
       align-items: center;
       gap: 4px;
     }
@@ -596,16 +608,22 @@
       background: transparent;
       border: none;
       color: var(--text-muted);
-      padding: 6px 4px;
+      padding: 6px 2px;
       border-radius: 14px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 2px;
-      font-size: 0.69rem;
+      font-size: 0.68rem;
       font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
       transition: all 0.15s;
+    }
+    @media (max-width: 480px) {
+      .nav-item { font-size: 0.61rem; }
+      .fab-add { width: 46px; height: 46px; font-size: 1.4rem; margin: 0 2px; }
     }
     .nav-item .nav-ic { font-size: 1.15rem; line-height: 1.1; }
     .nav-item.active {
@@ -912,6 +930,7 @@
       <section id="view-sweepstakes" style="display:none;"></section>
       <section id="view-gplay" style="display:none;"></section>
       <section id="view-appstore" style="display:none;"></section>
+      <section id="view-pcgames" style="display:none;"></section>
     </main>
   </div>
 
@@ -919,7 +938,7 @@
   <nav class="bottom-dock" id="bottomDock" style="display:none;">
     <button class="nav-item active" id="nav-products" onclick="switchTab('products')">
       <span class="nav-ic">💰</span>
-      <span>Fiyatlar (<span id="cntProducts" class="mono">0</span>)</span>
+      <span>Fiyat (<span id="cntProducts" class="mono">0</span>)</span>
     </button>
     <button class="nav-item" id="nav-sweepstakes" onclick="switchTab('sweepstakes')">
       <span class="nav-ic">🎯</span>
@@ -932,7 +951,11 @@
     </button>
     <button class="nav-item" id="nav-appstore" onclick="switchTab('appstore')">
       <span class="nav-ic">🍎</span>
-      <span>App/Oyun (<span id="cntAppstore" class="mono">0</span>)</span>
+      <span>App (<span id="cntAppstore" class="mono">0</span>)</span>
+    </button>
+    <button class="nav-item" id="nav-pcgames" onclick="switchTab('pcgames')">
+      <span class="nav-ic">🎮</span>
+      <span>Oyun/PC (<span id="cntPcgames" class="mono">0</span>)</span>
     </button>
   </nav>
 
@@ -1279,7 +1302,7 @@
 
     function switchTab(tab) {
       activeTab = tab;
-      ["products", "sweepstakes", "gplay", "appstore"].forEach(t => {
+      ["products", "sweepstakes", "gplay", "appstore", "pcgames"].forEach(t => {
         document.getElementById(`nav-${t}`).classList.toggle("active", t === tab);
         document.getElementById(`view-${t}`).style.display = (t === tab) ? "block" : "none";
       });
@@ -1315,7 +1338,8 @@
       document.getElementById("cntProducts").textContent = prods.length;
       document.getElementById("cntSweeps").textContent = sweeps.length;
       document.getElementById("cntGplay").textContent = gplay.length;
-      document.getElementById("cntAppstore").textContent = appstore.length + others.length;
+      document.getElementById("cntAppstore").textContent = appstore.length;
+      document.getElementById("cntPcgames").textContent = others.length;
 
       // ÖNE ÇIKANLAR KARUSELİ
       const cards = [];
@@ -1505,31 +1529,57 @@
       }
 
       else if (activeTab === "appstore") {
-        const combined = [
-          ...(dashboardData.app_store_apps || []).map(x => Object.assign({}, x, { badge: "🍎 App Store • 0 ₺", icon: "🍎" })),
-          ...(dashboardData.other_freebies || []).map(x => Object.assign({}, x, { badge: `🎁 ${x.organizer || "Ücretsiz Oyun"}`, icon: "🎁" }))
-        ].filter(a => !q || (a.title + " " + a.purpose + " " + (a.developer || "")).toLowerCase().includes(q));
-
+        const apps = (dashboardData.app_store_apps || []).filter(a =>
+          !q || (a.title + " " + a.purpose + " " + (a.developer || "")).toLowerCase().includes(q)
+        );
         const root = document.getElementById("view-appstore");
-        root.innerHTML = `<div class="section-head"><h2>🍎 App Store &amp; 🎁 Oyunlar</h2><span>Çekilişsiz %100 Ücretsiz</span></div>` +
-          (!combined.length ? `<div class="empty-state">Kayıt bulunamadı.</div>` :
-          `<div class="feed-list">` + combined.map(a => `
+        root.innerHTML = `<div class="section-head"><h2>🍎 Apple App Store</h2><span>iOS &amp; iPadOS Ücretsiz</span></div>` +
+          (!apps.length ? `<div class="empty-state">Kayıt bulunamadı.</div>` :
+          `<div class="feed-list">` + apps.map(a => `
             <article class="store-card">
               <div class="store-head">
                 ${a.icon_url
                   ? `<img class="app-icon-wide" src="${esc(a.icon_url)}" alt="${esc(a.title)}" loading="lazy" onerror="this.style.display='none'" />`
-                  : `<div class="app-icon-fallback">${a.icon}</div>`}
+                  : `<div class="app-icon-fallback">🍎</div>`}
                 <div class="store-meta">
                   <div class="store-title">${esc(a.title)}</div>
-                  ${a.developer ? `<div class="store-dev">${esc(a.developer)}</div>` : ""}
+                  ${a.developer ? `<div class="store-dev">${esc(a.developer)}</div>` : `<div class="store-dev">Apple App Store</div>`}
                   <div class="store-badges">
-                    <span class="pill pill-zinc">${esc(a.badge)}</span>
+                    <span class="pill pill-mint mono">🍎 App Store • 0 ₺</span>
                     ${a.deadline_tr && a.deadline_tr !== "Sınırlı süre" ? `<span class="pill pill-amber mono">⏰ ${esc(a.deadline_tr)}</span>` : ""}
                   </div>
                 </div>
               </div>
               <p style="font-size:0.85rem;color:var(--text-sec);line-height:1.45;">${esc(a.purpose)}</p>
-              <a class="cta-link" style="margin-top:2px;" target="_blank" href="${esc(a.url)}">Mağaza / Hediye Sayfasını Aç ↗</a>
+              <a class="cta-link" style="margin-top:2px;" target="_blank" href="${esc(a.url)}">App Store'da Aç ↗</a>
+            </article>
+          `).join("") + `</div>`);
+      }
+
+      else if (activeTab === "pcgames") {
+        const games = (dashboardData.other_freebies || []).filter(a =>
+          !q || (a.title + " " + a.purpose + " " + (a.organizer || "") + " " + (a.developer || "")).toLowerCase().includes(q)
+        );
+        const root = document.getElementById("view-pcgames");
+        root.innerHTML = `<div class="section-head"><h2>🎮 Epic Games, Steam &amp; PC Oyunları</h2><span>Çekilişsiz %100 Ücretsiz</span></div>` +
+          (!games.length ? `<div class="empty-state">Kayıt bulunamadı.</div>` :
+          `<div class="feed-list">` + games.map(a => `
+            <article class="store-card">
+              <div class="store-head">
+                ${a.icon_url
+                  ? `<img class="app-icon-wide" src="${esc(a.icon_url)}" alt="${esc(a.title)}" loading="lazy" onerror="this.style.display='none'" />`
+                  : `<div class="app-icon-fallback">🎮</div>`}
+                <div class="store-meta">
+                  <div class="store-title">${esc(a.title)}</div>
+                  <div class="store-dev">${esc(a.organizer || a.developer || "PC / Dijital Platform")}</div>
+                  <div class="store-badges">
+                    <span class="pill pill-mint mono">🎮 Ücretsiz</span>
+                    ${a.deadline_tr && a.deadline_tr !== "Sınırlı süre" ? `<span class="pill pill-amber mono">⏰ ${esc(a.deadline_tr)}</span>` : ""}
+                  </div>
+                </div>
+              </div>
+              <p style="font-size:0.85rem;color:var(--text-sec);line-height:1.45;">${esc(a.purpose)}</p>
+              <a class="cta-link" style="margin-top:2px;" target="_blank" href="${esc(a.url)}">Oyun / Hediye Sayfasını Aç ↗</a>
             </article>
           `).join("") + `</div>`);
       }
