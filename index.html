@@ -5,29 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Cihan SuperApp — Fiyat Takip, Çekiliş & Ücretsiz Uygulamalar</title>
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#09090B" />
+  <meta name="theme-color" content="#1E2430" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #09090B;
-      --surface-1: #111115;
-      --surface-2: #18181E;
-      --surface-3: #22222A;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.14);
+      --bg: #1E2430;
+      --surface-1: #262E3D;
+      --surface-2: #2F394B;
+      --surface-3: #39455B;
+      --border: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(255, 255, 255, 0.22);
       --mint: #10B981;
       --mint-bright: #34D399;
-      --mint-dim: rgba(16, 185, 129, 0.14);
-      --mint-border: rgba(16, 185, 129, 0.35);
-      --text: #FAFAFA;
-      --text-sec: #A1A1AA;
-      --text-muted: #71717A;
+      --mint-dim: rgba(16, 185, 129, 0.18);
+      --mint-border: rgba(52, 211, 153, 0.42);
+      --text: #F8FAFC;
+      --text-sec: #CBD5E1;
+      --text-muted: #94A3B8;
       --amber: #F59E0B;
-      --amber-dim: rgba(245, 158, 11, 0.13);
+      --amber-dim: rgba(245, 158, 11, 0.16);
       --danger: #F43F5E;
-      --danger-dim: rgba(244, 63, 94, 0.13);
+      --danger-dim: rgba(244, 63, 94, 0.16);
       --radius-lg: 20px;
       --radius-md: 14px;
       --radius-sm: 10px;
@@ -70,7 +70,7 @@
       z-index: 40;
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      background: rgba(9, 9, 11, 0.78);
+      background: rgba(30, 36, 48, 0.86);
       border-bottom: 1px solid var(--border);
       margin: 0 -20px 20px -20px;
       padding: 14px 20px;
@@ -349,10 +349,70 @@
     .pill-amber { background: var(--amber-dim); color: #FBBF24; border-color: rgba(245,158,11,0.25); }
 
     .card-title {
-      font-size: 1.04rem;
+      font-size: 1.02rem;
       font-weight: 700;
       line-height: 1.38;
+      min-height: 2.76em;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
       color: var(--text);
+    }
+
+    /* İLAN KARTLARI STANDART HİZALAMA */
+    .job-inst {
+      font-size: 0.76rem;
+      color: var(--text-sec);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 4px;
+    }
+    .job-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.35;
+      min-height: 2.7em;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      color: var(--text);
+    }
+    .job-score-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin: 10px 0;
+    }
+    .job-body {
+      flex: 1;
+      font-size: 0.81rem;
+      color: var(--text-sec);
+      line-height: 1.48;
+      margin-top: 4px;
+    }
+    .job-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 14px;
+    }
+    .job-actions > * {
+      height: 40px;
+      margin-top: 0 !important;
+      padding: 0 10px !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
     }
 
     /* FİYAT KARŞILAŞTIRMA KUTUSU & GÖRSEL TASARRUF ÇUBUĞU */
@@ -526,13 +586,16 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
-    .store-card .cta-link {
+    .store-card .cta-link,
+    .store-card .play-install-btn {
       margin-top: auto !important;
+      height: 42px;
     }
     .store-head {
       display: flex;
       gap: 14px;
       align-items: center;
+      min-height: 68px;
     }
     .app-icon {
       width: 64px;
@@ -619,7 +682,7 @@
       z-index: 50;
       width: calc(100% - 20px);
       max-width: 760px;
-      background: rgba(17, 17, 21, 0.92);
+      background: rgba(38, 46, 61, 0.94);
       backdrop-filter: blur(22px);
       -webkit-backdrop-filter: blur(22px);
       border: 1px solid var(--border-strong);
@@ -1718,27 +1781,25 @@
             const warnings = Array.isArray(j.warnings) ? j.warnings : [];
             return `
             <article class="card">
-              <div class="card-top">
-                <div class="prod-title-wrap">
-                  <div class="prod-meta">${esc(j.institution || "Kurum")} • ${esc(j.source || "-")}</div>
-                  <div class="prod-name">${esc(j.title)}</div>
-                </div>
-                <div class="price-col">
-                  <div class="best-price mono" style="font-size:1.15rem;color:${llmScore >= 45 ? 'var(--mint-bright)' : 'var(--amber)'};">${llmScore} Puan</div>
-                  <div class="best-store">${esc(j.status || "UYGUN ADAY")}</div>
-                </div>
+              <div class="job-inst">${esc(j.institution || "Kurum")} • ${esc(j.source || "-")}</div>
+              <div class="job-title">${esc(j.title)}</div>
+              <div class="job-score-row">
+                <span class="mono" style="font-size:1rem;font-weight:800;color:${llmScore >= 45 ? 'var(--mint-bright)' : 'var(--amber)'};">${llmScore} Puan</span>
+                <span style="font-size:0.78rem;font-weight:600;color:var(--text-sec);">${esc(j.status || "UYGUN ADAY")}</span>
               </div>
-              <div class="badges-row">
+              <div class="pill-row">
                 <span class="pill ${verdictCls}">${esc(verdict)}</span>
                 <span class="pill pill-zinc">${catLabel}</span>
                 ${j.dates ? `<span class="pill pill-amber mono">📅 ${esc(j.dates)}</span>` : ""}
               </div>
-              ${j.llm_note ? `<p style="font-size:0.83rem;color:var(--text-sec);line-height:1.45;margin-top:8px;">${esc(j.llm_note)}</p>` : ""}
-              ${reasons.length ? `<div style="font-size:0.79rem;color:var(--text-sec);margin-top:8px;line-height:1.45;">${reasons.map(r => `<div>✅ ${esc(r)}</div>`).join("")}</div>` : ""}
-              ${warnings.length ? `<div style="font-size:0.78rem;color:#FBBF24;margin-top:6px;">${warnings.map(w => `<div>⚠️ ${esc(w)}</div>`).join("")}</div>` : ""}
-              <div class="card-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
-                <a class="cta-link" style="margin-top:0;flex:1;" target="_blank" href="${esc(j.url)}">🔗 İlana Git ↗</a>
-                <button class="mini-btn" style="padding:10px 12px;" onclick="triggerKamuBot({no_kpss_only:'true',cv_target:'${safeTitle}'}, 'Bu ilan için özel PDF CV hazırlanıp e-postanıza gönderiliyor...')">📄 Özel CV Hazırla</button>
+              <div class="job-body">
+                ${j.llm_note ? `<p style="margin-bottom:6px;">${esc(j.llm_note)}</p>` : ""}
+                ${reasons.length ? `<div>${reasons.map(r => `<div>✅ ${esc(r)}</div>`).join("")}</div>` : ""}
+                ${warnings.length ? `<div style="color:#FBBF24;margin-top:4px;">${warnings.map(w => `<div>⚠️ ${esc(w)}</div>`).join("")}</div>` : ""}
+              </div>
+              <div class="job-actions">
+                <a class="cta-link" target="_blank" href="${esc(j.url)}">🔗 İlana Git ↗</a>
+                <button class="mini-btn" onclick="triggerKamuBot({no_kpss_only:'true',cv_target:'${safeTitle}'}, 'Bu ilan için özel PDF CV hazırlanıp e-postanıza gönderiliyor...')">📄 Özel CV Hazırla</button>
               </div>
             </article>`;
           }).join("") + `</div>`);
