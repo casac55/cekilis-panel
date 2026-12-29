@@ -1288,26 +1288,32 @@
     }
 
     async function loadJobsData() {
+      const parseJobs = (raw) => {
+        const list = Array.isArray(raw) ? raw : Object.values(raw || {});
+        return list.sort((a, b) => {
+          const sa = (b.llm_score ?? b.score ?? 0) - (a.llm_score ?? a.score ?? 0);
+          if (sa !== 0) return sa;
+          return String(b.last_seen || "").localeCompare(String(a.last_seen || ""));
+        });
+      };
       try {
         const resp = await kamuGhFetch(`contents/data/applications.json?t=${Date.now()}`);
-        if (resp.status === 401 || resp.status === 403 || resp.status === 404) {
-          jobsStatus = "auth_error";
-          jobsData = [];
-          return;
-        }
         if (resp.status === 200) {
           const meta = await resp.json();
-          const raw = JSON.parse(b64DecodeUnicode(meta.content));
-          const list = Array.isArray(raw) ? raw : Object.values(raw || {});
-          jobsData = list.sort((a, b) => {
-            const sa = (b.llm_score ?? b.score ?? 0) - (a.llm_score ?? a.score ?? 0);
-            if (sa !== 0) return sa;
-            return String(b.last_seen || "").localeCompare(String(a.last_seen || ""));
-          });
+          jobsData = parseJobs(JSON.parse(b64DecodeUnicode(meta.content)));
           jobsStatus = "ok";
-        } else {
-          jobsStatus = "error";
+          return;
         }
+        // Anahtar yalnizca turkiye-cekilis-bot yetkiliyse ayni depodaki senkron kopyadan oku
+        const fallback = await ghFetch(`contents/reports/kamu_ilanlar.json?t=${Date.now()}`);
+        if (fallback.status === 200) {
+          const meta = await fallback.json();
+          jobsData = parseJobs(JSON.parse(b64DecodeUnicode(meta.content)));
+          jobsStatus = "ok";
+          return;
+        }
+        jobsStatus = (resp.status === 401 || resp.status === 403 || resp.status === 404) ? "auth_error" : "error";
+        jobsData = [];
       } catch (e) {
         jobsStatus = "error";
       }
