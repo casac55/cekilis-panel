@@ -481,6 +481,95 @@
     }
     .cta-link:hover { background: var(--mint); border-color: var(--mint); color: #042f1e; }
 
+    /* GOOGLE PLAY STORE & APP STORE TARZI GÖRSELLİ KART */
+    .store-card {
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.16s ease, transform 0.16s ease;
+    }
+    .store-card:hover { border-color: var(--mint-border); transform: translateY(-1px); }
+    .store-head {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+    .app-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 15px;
+      object-fit: cover;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+      flex-shrink: 0;
+    }
+    .app-icon-wide {
+      width: 96px;
+      height: 60px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      flex-shrink: 0;
+    }
+    .app-icon-fallback {
+      width: 64px;
+      height: 64px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, var(--surface-2), var(--surface-3));
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.7rem;
+      flex-shrink: 0;
+    }
+    .store-meta { flex: 1; min-width: 0; }
+    .store-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+    }
+    .store-dev {
+      font-size: 0.78rem;
+      color: var(--mint-bright);
+      margin-top: 2px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .store-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-top: 6px;
+    }
+    .play-install-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #01875F;
+      color: #FFFFFF;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background 0.15s ease;
+    }
+    .play-install-btn:hover { background: #059669; }
+
     /* SABİT ALT SUPERAPP NAVİGASYON BARI + YÜZEN (+) FAB */
     .bottom-dock {
       position: fixed;
@@ -1389,41 +1478,58 @@
       else if (activeTab === "gplay") {
         const apps = (dashboardData.google_play_apps || []).filter(a => {
           if (hideWatchFaces && (a.purpose + " " + a.title).toLowerCase().includes("saat kadran")) return false;
-          return !q || (a.title + " " + a.purpose).toLowerCase().includes(q);
+          return !q || (a.title + " " + a.purpose + " " + (a.developer || "")).toLowerCase().includes(q);
         });
         const root = document.getElementById("view-gplay");
         root.innerHTML = `<div class="section-head"><h2>🤖 Google Play Ücretsiz</h2><span>Anlık 0 ₺ Doğrulamalı</span></div>` +
           (!apps.length ? `<div class="empty-state">Filtreye uyan uygulama bulunamadı.</div>` :
           `<div class="feed-list">` + apps.map(a => `
-            <article class="card">
-              <div class="pill-row">
-                <span class="pill pill-mint mono">🤖 Google Play • 0 ₺</span>
+            <article class="store-card">
+              <div class="store-head">
+                ${a.icon_url
+                  ? `<img class="app-icon" src="${esc(a.icon_url)}" alt="${esc(a.title)}" loading="lazy" onerror="this.style.display='none'" />`
+                  : `<div class="app-icon-fallback">🤖</div>`}
+                <div class="store-meta">
+                  <div class="store-title">${esc(a.title)}</div>
+                  ${a.developer ? `<div class="store-dev">${esc(a.developer)}</div>` : `<div class="store-dev">Google Play Store</div>`}
+                  <div class="store-badges">
+                    ${a.rating ? `<span class="pill pill-amber mono">★ ${esc(a.rating)}</span>` : ""}
+                    <span class="pill pill-mint mono"><s style="opacity:0.65;margin-right:4px;">Ücretli</s> 0 ₺</span>
+                  </div>
+                </div>
               </div>
-              <h3 class="card-title">${esc(a.title)}</h3>
-              <p style="font-size:0.87rem;color:var(--text-sec);margin-top:8px;">${esc(a.purpose)}</p>
-              <a class="cta-link" target="_blank" href="${esc(a.url)}">Google Play'den Ücretsiz İndir ↗</a>
+              <p style="font-size:0.85rem;color:var(--text-sec);line-height:1.45;">${esc(a.purpose)}</p>
+              <a class="play-install-btn" target="_blank" href="${esc(a.url)}">▶ Google Play'de Ücretsiz Yükle</a>
             </article>
           `).join("") + `</div>`);
       }
 
       else if (activeTab === "appstore") {
         const combined = [
-          ...(dashboardData.app_store_apps || []).map(x => Object.assign({}, x, { badge: "🍎 App Store • 0 ₺" })),
-          ...(dashboardData.other_freebies || []).map(x => Object.assign({}, x, { badge: `🎁 ${x.organizer || "Ücretsiz Oyun"}` }))
-        ].filter(a => !q || (a.title + " " + a.purpose).toLowerCase().includes(q));
+          ...(dashboardData.app_store_apps || []).map(x => Object.assign({}, x, { badge: "🍎 App Store • 0 ₺", icon: "🍎" })),
+          ...(dashboardData.other_freebies || []).map(x => Object.assign({}, x, { badge: `🎁 ${x.organizer || "Ücretsiz Oyun"}`, icon: "🎁" }))
+        ].filter(a => !q || (a.title + " " + a.purpose + " " + (a.developer || "")).toLowerCase().includes(q));
 
         const root = document.getElementById("view-appstore");
         root.innerHTML = `<div class="section-head"><h2>🍎 App Store &amp; 🎁 Oyunlar</h2><span>Çekilişsiz %100 Ücretsiz</span></div>` +
           (!combined.length ? `<div class="empty-state">Kayıt bulunamadı.</div>` :
           `<div class="feed-list">` + combined.map(a => `
-            <article class="card">
-              <div class="pill-row">
-                <span class="pill pill-zinc">${esc(a.badge)}</span>
-                ${a.deadline_tr && a.deadline_tr !== "Sınırlı süre" ? `<span class="pill pill-amber mono">⏰ ${esc(a.deadline_tr)}</span>` : ""}
+            <article class="store-card">
+              <div class="store-head">
+                ${a.icon_url
+                  ? `<img class="app-icon-wide" src="${esc(a.icon_url)}" alt="${esc(a.title)}" loading="lazy" onerror="this.style.display='none'" />`
+                  : `<div class="app-icon-fallback">${a.icon}</div>`}
+                <div class="store-meta">
+                  <div class="store-title">${esc(a.title)}</div>
+                  ${a.developer ? `<div class="store-dev">${esc(a.developer)}</div>` : ""}
+                  <div class="store-badges">
+                    <span class="pill pill-zinc">${esc(a.badge)}</span>
+                    ${a.deadline_tr && a.deadline_tr !== "Sınırlı süre" ? `<span class="pill pill-amber mono">⏰ ${esc(a.deadline_tr)}</span>` : ""}
+                  </div>
+                </div>
               </div>
-              <h3 class="card-title">${esc(a.title)}</h3>
-              <p style="font-size:0.87rem;color:var(--text-sec);margin-top:8px;">${esc(a.purpose)}</p>
-              <a class="cta-link" target="_blank" href="${esc(a.url)}">Mağaza / Hediye Sayfasını Aç ↗</a>
+              <p style="font-size:0.85rem;color:var(--text-sec);line-height:1.45;">${esc(a.purpose)}</p>
+              <a class="cta-link" style="margin-top:2px;" target="_blank" href="${esc(a.url)}">Mağaza / Hediye Sayfasını Aç ↗</a>
             </article>
           `).join("") + `</div>`);
       }
