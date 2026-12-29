@@ -1288,26 +1288,42 @@
     }
 
     async function loadJobsData() {
+      const isActiveAndSuitable = (j) => {
+        if (!j || !j.title) return false;
+        const verdict = (j.llm_verdict || "").toLowerCase();
+        const status = (j.status || "").toLowerCase();
+        if (verdict.includes("zayıf") || verdict.includes("uygun değil")) return false;
+        if (status === "kapandı" || status === "süresi doldu") return false;
+        // Geçmiş tarihli (bugünden eski) ilanları ele
+        const dStr = String(j.dates || "");
+        const m = dStr.match(/(\d{2})\.(\d{2})\.(\d{4})(?:\s+(\d{2}):(\d{2}))?/);
+        if (m) {
+          const dt = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]), Number(m[4] || 23), Number(m[5] || 59));
+          if (dt.getTime() < Date.now() - 86400000 * 7) return false; // 7 günden eski yayın tarihli RSS hariç; 'bugün sona eriyor' formatını kontrol et
+          if (/sona eriyor/i.test(dStr) && dt.getTime() < Date.now()) return false;
+        }
+        return true;
+      };
       const parseJobs = (raw) => {
         const list = Array.isArray(raw) ? raw : Object.values(raw || {});
-        return list.sort((a, b) => {
+        return list.filter(isActiveAndSuitable).sort((a, b) => {
           const sa = (b.llm_score ?? b.score ?? 0) - (a.llm_score ?? a.score ?? 0);
           if (sa !== 0) return sa;
           return String(b.last_seen || "").localeCompare(String(a.last_seen || ""));
         });
       };
       try {
-        const resp = await kamuGhFetch(`contents/data/applications.json?t=${Date.now()}`);
-        if (resp.status === 200) {
-          const meta = await resp.json();
+        // Önce ana depodaki filtrelenmiş/e-postalanmış güncel rapor kopyasını oku
+        const primary = await ghFetch(`contents/reports/kamu_ilanlar.json?t=${Date.now()}`);
+        if (primary.status === 200) {
+          const meta = await primary.json();
           jobsData = parseJobs(JSON.parse(b64DecodeUnicode(meta.content)));
           jobsStatus = "ok";
           return;
         }
-        // Anahtar yalnizca turkiye-cekilis-bot yetkiliyse ayni depodaki senkron kopyadan oku
-        const fallback = await ghFetch(`contents/reports/kamu_ilanlar.json?t=${Date.now()}`);
-        if (fallback.status === 200) {
-          const meta = await fallback.json();
+        const resp = await kamuGhFetch(`contents/data/applications.json?t=${Date.now()}`);
+        if (resp.status === 200) {
+          const meta = await resp.json();
           jobsData = parseJobs(JSON.parse(b64DecodeUnicode(meta.content)));
           jobsStatus = "ok";
           return;
@@ -1691,13 +1707,15 @@
             <button type="button" class="size-chip ${jobsFilter==='kamu'?'selected':''}" onclick="setJobsFilter('kamu')">🏛️ Kamu</button>
             <button type="button" class="size-chip ${jobsFilter==='ozel'?'selected':''}" onclick="setJobsFilter('ozel')">🏢 Özel Sektör</button>
           </div>` +
-          (!filtered.length ? `<div class="empty-state">Bu filtrede ilan bulunamadı.</div>` :
+          (!filtered.length ? `<div class="empty-state">Bu filtrede aktif ve CV uyumlu ilan bulunamadı.</div>` :
           `<div class="feed-list">` + filtered.map(j => {
-            const verdict = j.llm_verdict || "Değerlendirildi";
+            const verdict = j.llm_verdict || j.status || "UYGUN ADAY";
             const llmScore = j.llm_score ?? j.score ?? 0;
-            const verdictCls = /çok uygun|uygun/i.test(verdict) ? "pill-mint" : (/incelenmeli/i.test(verdict) ? "pill-amber" : "pill-muted");
+            const verdictCls = /uygun/i.test(verdict) ? "pill-mint" : (/incelenmeli/i.test(verdict) ? "pill-amber" : "pill-zinc");
             const catLabel = (j.category || "").toLowerCase() === "kamu" ? "🏛️ Kamu" : "🏢 Özel";
             const safeTitle = esc(j.title || "İlan").replace(/'/g, "\\'");
+            const reasons = Array.isArray(j.reasons) ? j.reasons : [];
+            const warnings = Array.isArray(j.warnings) ? j.warnings : [];
             return `
             <article class="card">
               <div class="card-top">
@@ -1706,17 +1724,18 @@
                   <div class="prod-name">${esc(j.title)}</div>
                 </div>
                 <div class="price-col">
-                  <div class="best-price mono" style="font-size:1.15rem;color:${llmScore >= 70 ? 'var(--mint-bright)' : 'var(--amber)'};">${llmScore} Puan</div>
-                  <div class="best-store">${esc(j.status || "Takipte")}</div>
+                  <div class="best-price mono" style="font-size:1.15rem;color:${llmScore >= 45 ? 'var(--mint-bright)' : 'var(--amber)'};">${llmScore} Puan</div>
+                  <div class="best-store">${esc(j.status || "UYGUN ADAY")}</div>
                 </div>
               </div>
               <div class="badges-row">
                 <span class="pill ${verdictCls}">${esc(verdict)}</span>
-                <span class="pill pill-muted">${catLabel}</span>
+                <span class="pill pill-zinc">${catLabel}</span>
                 ${j.dates ? `<span class="pill pill-amber mono">📅 ${esc(j.dates)}</span>` : ""}
-                ${j.last_seen ? `<span class="pill pill-muted mono">🕒 ${esc(j.last_seen)}</span>` : ""}
               </div>
-              ${j.llm_note ? `<p style="font-size:0.83rem;color:var(--text-sec);line-height:1.45;margin-top:4px;">${esc(j.llm_note)}</p>` : ""}
+              ${j.llm_note ? `<p style="font-size:0.83rem;color:var(--text-sec);line-height:1.45;margin-top:8px;">${esc(j.llm_note)}</p>` : ""}
+              ${reasons.length ? `<div style="font-size:0.79rem;color:var(--text-sec);margin-top:8px;line-height:1.45;">${reasons.map(r => `<div>✅ ${esc(r)}</div>`).join("")}</div>` : ""}
+              ${warnings.length ? `<div style="font-size:0.78rem;color:#FBBF24;margin-top:6px;">${warnings.map(w => `<div>⚠️ ${esc(w)}</div>`).join("")}</div>` : ""}
               <div class="card-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
                 <a class="cta-link" style="margin-top:0;flex:1;" target="_blank" href="${esc(j.url)}">🔗 İlana Git ↗</a>
                 <button class="mini-btn" style="padding:10px 12px;" onclick="triggerKamuBot({no_kpss_only:'true',cv_target:'${safeTitle}'}, 'Bu ilan için özel PDF CV hazırlanıp e-postanıza gönderiliyor...')">📄 Özel CV Hazırla</button>
