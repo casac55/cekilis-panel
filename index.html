@@ -188,7 +188,7 @@
 
     .spotlight-track {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
       gap: 14px;
       margin-bottom: 22px;
     }
@@ -590,7 +590,7 @@
       transform: translateX(-50%);
       z-index: 50;
       width: calc(100% - 20px);
-      max-width: 680px;
+      max-width: 760px;
       background: rgba(17, 17, 21, 0.92);
       backdrop-filter: blur(22px);
       -webkit-backdrop-filter: blur(22px);
@@ -599,7 +599,7 @@
       border-radius: 24px;
       padding: 7px 10px;
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr)) auto repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr)) auto repeat(3, minmax(0, 1fr));
       align-items: center;
       gap: 4px;
     }
@@ -928,6 +928,7 @@
       <!-- SEKME GÖRÜNÜMLERİ -->
       <section id="view-products"></section>
       <section id="view-sweepstakes" style="display:none;"></section>
+      <section id="view-jobs" style="display:none;"></section>
       <section id="view-gplay" style="display:none;"></section>
       <section id="view-appstore" style="display:none;"></section>
       <section id="view-pcgames" style="display:none;"></section>
@@ -943,6 +944,10 @@
     <button class="nav-item" id="nav-sweepstakes" onclick="switchTab('sweepstakes')">
       <span class="nav-ic">🎯</span>
       <span>Çekiliş (<span id="cntSweeps" class="mono">0</span>)</span>
+    </button>
+    <button class="nav-item" id="nav-jobs" onclick="switchTab('jobs')">
+      <span class="nav-ic">💼</span>
+      <span>İlan (<span id="cntJobs" class="mono">0</span>)</span>
     </button>
     <button class="fab-add" onclick="openTrackSheet()" title="Yeni Ürün Fiyat Takibi Ekle">+</button>
     <button class="nav-item" id="nav-gplay" onclick="switchTab('gplay')">
@@ -1065,6 +1070,9 @@
         <button class="cta-link" style="margin:0;justify-content:flex-start;" onclick="closeSheets();triggerInstant('cekilis_bot.yml',{cadence:'daily',demo:'false'},'Tüm çekilişler ve ücretsiz uygulamalar taranıyor...')">
           🚀 <span><b>Tüm Çekiliş &amp; Uygulamaları Tara</b> — MPİ, Play Store ve App Store güncelle</span>
         </button>
+        <button class="cta-link" style="margin:0;justify-content:flex-start;" onclick="closeSheets();triggerKamuBot({no_kpss_only:'true'})">
+          💼 <span><b>Kamu &amp; Özel İlanları Tara</b> — CV uyumlu ilanları OCR + AI ile güncelle</span>
+        </button>
         <button class="cta-link" style="margin:0;justify-content:flex-start;" onclick="closeSheets();triggerInstant('telegram_dinle.yml',{action:'poll'},'Bekleyen Telegram mesajları işleniyor...')">
           📨 <span><b>Telegram Kuyruğunu İşle</b> — Bot sohbetine yazdıklarınızı hemen al</span>
         </button>
@@ -1091,8 +1099,13 @@
   </div>
   <script>
     const REPO = "casac55/turkiye-cekilis-bot";
+    const KAMU_REPO = "casac55/kamu-ilan-bot";
     const STORAGE_KEY = "cihan_cekilis_gh_pat";
+    const KAMU_STORAGE_KEY = "cihan_kamu_gh_pat";
     let dashboardData = null;
+    let jobsData = [];
+    let jobsStatus = "idle";
+    let jobsFilter = "all";
     let activeTab = "products";
     let editingProductId = null;
     let hideWatchFaces = false;
@@ -1116,9 +1129,15 @@
       return (sessionStorage.getItem(STORAGE_KEY) || localStorage.getItem(STORAGE_KEY) || "").trim();
     }
 
+    function getKamuToken() {
+      return (sessionStorage.getItem(KAMU_STORAGE_KEY) || localStorage.getItem(KAMU_STORAGE_KEY) || getToken()).trim();
+    }
+
     function logoutToken() {
       sessionStorage.removeItem(STORAGE_KEY);
       localStorage.removeItem(STORAGE_KEY);
+      sessionStorage.removeItem(KAMU_STORAGE_KEY);
+      localStorage.removeItem(KAMU_STORAGE_KEY);
       location.reload();
     }
 
@@ -1230,6 +1249,86 @@
       return fetch(`https://api.github.com/repos/${REPO}/${path}`, Object.assign({}, options, { headers }));
     }
 
+    async function kamuGhFetch(path, options = {}) {
+      const token = getKamuToken();
+      const headers = Object.assign({
+        "Accept": "application/vnd.github+json",
+        "Authorization": `Bearer ${token}`,
+        "X-GitHub-Api-Version": "2022-11-28"
+      }, options.headers || {});
+      return fetch(`https://api.github.com/repos/${KAMU_REPO}/${path}`, Object.assign({}, options, { headers }));
+    }
+
+    async function loadJobsData() {
+      try {
+        const resp = await kamuGhFetch(`contents/data/applications.json?t=${Date.now()}`);
+        if (resp.status === 401 || resp.status === 403 || resp.status === 404) {
+          jobsStatus = "auth_error";
+          jobsData = [];
+          return;
+        }
+        if (resp.status === 200) {
+          const meta = await resp.json();
+          const raw = JSON.parse(b64DecodeUnicode(meta.content));
+          const list = Array.isArray(raw) ? raw : Object.values(raw || {});
+          jobsData = list.sort((a, b) => {
+            const sa = (b.llm_score ?? b.score ?? 0) - (a.llm_score ?? a.score ?? 0);
+            if (sa !== 0) return sa;
+            return String(b.last_seen || "").localeCompare(String(a.last_seen || ""));
+          });
+          jobsStatus = "ok";
+        } else {
+          jobsStatus = "error";
+        }
+      } catch (e) {
+        jobsStatus = "error";
+      }
+    }
+
+    async function saveKamuTokenAndReload() {
+      const val = (document.getElementById("kamuTokenInput")?.value || "").trim();
+      if (!val) return;
+      if (sessionStorage.getItem(STORAGE_KEY)) {
+        sessionStorage.setItem(KAMU_STORAGE_KEY, val);
+      } else {
+        localStorage.setItem(KAMU_STORAGE_KEY, val);
+      }
+      await loadJobsData();
+      renderSpotlightAndCounts();
+      renderActiveView();
+      if (jobsStatus === "ok") showToast("✅ İlan takip deposuna bağlanıldı!");
+      else showToast("⚠️ Bu anahtar ile casac55/kamu-ilan-bot okunamadı.");
+    }
+
+    function clearKamuToken() {
+      sessionStorage.removeItem(KAMU_STORAGE_KEY);
+      localStorage.removeItem(KAMU_STORAGE_KEY);
+      loadJobsData().then(() => { renderSpotlightAndCounts(); renderActiveView(); });
+    }
+
+    function setJobsFilter(f) {
+      jobsFilter = f;
+      renderActiveView();
+    }
+
+    async function triggerKamuBot(inputs = { no_kpss_only: "true" }, customMsg = null) {
+      const banner = document.getElementById("liveBanner");
+      document.getElementById("liveBannerText").textContent = customMsg || "Kamu & Özel ilan taraması (OCR + AI) başlatıldı...";
+      banner.style.display = "flex";
+      showToast("💼 İlan taraması bulutta tetiklendi!");
+      const resp = await kamuGhFetch(`actions/workflows/run-bot.yml/dispatches`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ref: "main", inputs })
+      });
+      if (resp.status === 204) {
+        setTimeout(() => { banner.style.display = "none"; loadJobsData().then(() => { renderSpotlightAndCounts(); renderActiveView(); }); }, 8000);
+      } else {
+        banner.style.display = "none";
+        showToast("⚠️ İlan botu tetiklenemedi (" + resp.status + ") — Token Actions: Read & Write iznini kontrol edin.");
+      }
+    }
+
     async function saveTokenAndConnect() {
       const val = document.getElementById("ghTokenInput").value.trim();
       const sessionOnly = document.getElementById("sessionOnlyChk")?.checked;
@@ -1293,6 +1392,7 @@
       if (resp.status === 200) {
         const meta = await resp.json();
         dashboardData = JSON.parse(b64DecodeUnicode(meta.content));
+        await loadJobsData();
         renderSpotlightAndCounts();
         renderActiveView();
       }
@@ -1302,7 +1402,7 @@
 
     function switchTab(tab) {
       activeTab = tab;
-      ["products", "sweepstakes", "gplay", "appstore", "pcgames"].forEach(t => {
+      ["products", "sweepstakes", "jobs", "gplay", "appstore", "pcgames"].forEach(t => {
         document.getElementById(`nav-${t}`).classList.toggle("active", t === tab);
         document.getElementById(`view-${t}`).style.display = (t === tab) ? "block" : "none";
       });
@@ -1337,6 +1437,7 @@
 
       document.getElementById("cntProducts").textContent = prods.length;
       document.getElementById("cntSweeps").textContent = sweeps.length;
+      document.getElementById("cntJobs").textContent = jobsData.length;
       document.getElementById("cntGplay").textContent = gplay.length;
       document.getElementById("cntAppstore").textContent = appstore.length;
       document.getElementById("cntPcgames").textContent = others.length;
@@ -1372,6 +1473,14 @@
           <div class="spot-kicker">🎁 BUGÜN 0 ₺ UYGULAMA &amp; OYUN</div>
           <div class="spot-val mono">${gplay.length + appstore.length + others.length} Hediye</div>
           <div class="spot-desc">${gplay.length} Play Store • ${appstore.length} App Store • ${others.length} PC</div>
+        </div>
+      `);
+      const goodJobs = jobsData.filter(j => (j.llm_score ?? j.score ?? 0) >= 65 || /uygun/i.test(j.llm_verdict || ""));
+      cards.push(`
+        <div class="spot-card" onclick="switchTab('jobs')">
+          <div class="spot-kicker">💼 CV UYUMLU İLANLAR</div>
+          <div class="spot-val mono">${jobsStatus === "ok" ? `${jobsData.length} İlan` : "Bağlan"}</div>
+          <div class="spot-desc">${jobsStatus === "ok" ? `${goodJobs.length} yüksek uyumlu • Kamu & Özel` : "İlan takip deposu yetkisi gerekli"}</div>
         </div>
       `);
       document.getElementById("spotlightTrack").innerHTML = cards.join("");
@@ -1496,6 +1605,89 @@
                 <a class="cta-link" target="_blank" href="${esc(c.entry_url)}">Kampanya Sayfasına Git ↗</a>
               </article>
             `;
+          }).join("") + `</div>`);
+      }
+
+      else if (activeTab === "jobs") {
+        const root = document.getElementById("view-jobs");
+        if (jobsStatus === "auth_error") {
+          root.innerHTML = `
+            <div class="section-head"><h2>💼 Kamu &amp; Özel Sektör İlan Takibi</h2><span>casac55/kamu-ilan-bot</span></div>
+            <div class="card" style="max-width:620px;">
+              <div class="pill pill-amber" style="margin-bottom:10px;">🔐 İkinci Özel Depo Erişimi Gerekli</div>
+              <h3 style="font-size:1.05rem;margin-bottom:8px;">İlan Takip Deposuna Bağlan</h3>
+              <p style="font-size:0.84rem;color:var(--text-sec);line-height:1.5;margin-bottom:14px;">
+                Mevcut GitHub anahtarınız yalnızca <b>turkiye-cekilis-bot</b> deposuna yetkili olduğu için <b>casac55/kamu-ilan-bot</b> verisi okunamadı.
+                <br><br>
+                <b>Çözüm 1:</b> GitHub → Settings → Fine-grained PAT üzerinden anahtarınıza <b>kamu-ilan-bot</b> deposunu (Contents: Read-only, Actions: Read &amp; Write) ekleyin.<br>
+                <b>Çözüm 2:</b> Veya ilan botu için ayrı bir erişim anahtarını aşağıya yapıştırın:
+              </p>
+              <div class="input-group">
+                <input type="password" id="kamuTokenInput" class="field-input mono" placeholder="github_pat_... (kamu-ilan-bot yetkili)" />
+                <button class="paste-btn" onclick="pasteInto('kamuTokenInput')">📋 Yapıştır</button>
+              </div>
+              <button class="btn-submit-mint" onclick="saveKamuTokenAndReload()">💼 İlan Takibini Bağla</button>
+            </div>`;
+          return;
+        }
+
+        const filtered = jobsData.filter(j => {
+          const txt = `${j.title || ""} ${j.institution || ""} ${j.source || ""} ${j.llm_note || ""} ${j.llm_verdict || ""}`.toLowerCase();
+          if (q && !txt.includes(q)) return false;
+          if (jobsFilter === "uygun") return (j.llm_score ?? j.score ?? 0) >= 65 || /çok uygun|uygun/i.test(j.llm_verdict || "");
+          if (jobsFilter === "yeni") return j.is_new || (j.status || "").toLowerCase() === "yeni";
+          if (jobsFilter === "kamu") return (j.category || "").toLowerCase() === "kamu";
+          if (jobsFilter === "ozel") return (j.category || "").toLowerCase() !== "kamu";
+          return true;
+        });
+
+        const hasSeparateToken = !!(sessionStorage.getItem(KAMU_STORAGE_KEY) || localStorage.getItem(KAMU_STORAGE_KEY));
+        root.innerHTML = `
+          <div class="section-head" style="flex-wrap:wrap;gap:8px;">
+            <h2>💼 Kamu &amp; Özel Sektör İlanları</h2>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button class="icon-btn mint" onclick="triggerKamuBot({no_kpss_only:'true'})">⚡ İlanları Tara</button>
+              ${hasSeparateToken ? `<button class="mini-btn" onclick="clearKamuToken()" title="Özel ilan anahtarını sıfırla">🔑 Sıfırla</button>` : ""}
+            </div>
+          </div>
+          <div class="chips-wrap" style="margin-bottom:14px;">
+            <button type="button" class="size-chip ${jobsFilter==='all'?'selected':''}" onclick="setJobsFilter('all')">Tümü (${jobsData.length})</button>
+            <button type="button" class="size-chip ${jobsFilter==='uygun'?'selected':''}" onclick="setJobsFilter('uygun')">🔥 Uygun / Çok Uygun</button>
+            <button type="button" class="size-chip ${jobsFilter==='yeni'?'selected':''}" onclick="setJobsFilter('yeni')">🆕 Yeni</button>
+            <button type="button" class="size-chip ${jobsFilter==='kamu'?'selected':''}" onclick="setJobsFilter('kamu')">🏛️ Kamu</button>
+            <button type="button" class="size-chip ${jobsFilter==='ozel'?'selected':''}" onclick="setJobsFilter('ozel')">🏢 Özel Sektör</button>
+          </div>` +
+          (!filtered.length ? `<div class="empty-state">Bu filtrede ilan bulunamadı.</div>` :
+          `<div class="feed-list">` + filtered.map(j => {
+            const verdict = j.llm_verdict || "Değerlendirildi";
+            const llmScore = j.llm_score ?? j.score ?? 0;
+            const verdictCls = /çok uygun|uygun/i.test(verdict) ? "pill-mint" : (/incelenmeli/i.test(verdict) ? "pill-amber" : "pill-muted");
+            const catLabel = (j.category || "").toLowerCase() === "kamu" ? "🏛️ Kamu" : "🏢 Özel";
+            const safeTitle = esc(j.title || "İlan").replace(/'/g, "\\'");
+            return `
+            <article class="card">
+              <div class="card-top">
+                <div class="prod-title-wrap">
+                  <div class="prod-meta">${esc(j.institution || "Kurum")} • ${esc(j.source || "-")}</div>
+                  <div class="prod-name">${esc(j.title)}</div>
+                </div>
+                <div class="price-col">
+                  <div class="best-price mono" style="font-size:1.15rem;color:${llmScore >= 70 ? 'var(--mint-bright)' : 'var(--amber)'};">${llmScore} Puan</div>
+                  <div class="best-store">${esc(j.status || "Takipte")}</div>
+                </div>
+              </div>
+              <div class="badges-row">
+                <span class="pill ${verdictCls}">${esc(verdict)}</span>
+                <span class="pill pill-muted">${catLabel}</span>
+                ${j.dates ? `<span class="pill pill-amber mono">📅 ${esc(j.dates)}</span>` : ""}
+                ${j.last_seen ? `<span class="pill pill-muted mono">🕒 ${esc(j.last_seen)}</span>` : ""}
+              </div>
+              ${j.llm_note ? `<p style="font-size:0.83rem;color:var(--text-sec);line-height:1.45;margin-top:4px;">${esc(j.llm_note)}</p>` : ""}
+              <div class="card-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+                <a class="cta-link" style="margin-top:0;flex:1;" target="_blank" href="${esc(j.url)}">🔗 İlana Git ↗</a>
+                <button class="mini-btn" style="padding:10px 12px;" onclick="triggerKamuBot({no_kpss_only:'true',cv_target:'${safeTitle}'}, 'Bu ilan için özel PDF CV hazırlanıp e-postanıza gönderiliyor...')">📄 Özel CV Hazırla</button>
+              </div>
+            </article>`;
           }).join("") + `</div>`);
       }
 
